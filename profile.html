@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Profile | SA Exam Tracker</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+.material-symbols-rounded{font-family:'Material Symbols Rounded';font-variation-settings:'FILL' 1;line-height:1}
+body{background:#000;color:#fff;padding:14px;padding-bottom:100px}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.icon-btn{width:40px;height:40px;background:#1a1a1a;border:1px solid #222;border-radius:12px;display:grid;place-items:center;color:#fff;cursor:pointer;text-decoration:none}
+
+.profile-card{background:#111;border:1px solid #1a1a1a;border-radius:24px;padding:20px;text-align:center}
+.avatar{width:72px;height:72px;border-radius:100px;background:#fff;color:#000;display:grid;place-items:center;font-weight:800;font-size:28px;margin:0 auto 12px}
+.badge-row{display:flex;justify-content:center;gap:8px;margin:12px 0}
+.badge{font-size:11px;background:#1a1a1a;border:1px solid #222;padding:6px 12px;border-radius:100px;display:flex;gap:5px;align-items:center}
+
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.stat{background:#111;border:1px solid #1a1a1a;border-radius:18px;padding:14px;text-align:center}
+.stat small{font-size:10px;opacity:.5;text-transform:uppercase;display:block;margin-bottom:4px}
+.stat b{font-size:20px}
+
+.section{margin-top:18px}
+.section-head{font-size:11px;opacity:.5;letter-spacing:.5px;margin-bottom:10px;display:flex;justify-content:space-between}
+.item{background:#111;border:1px solid #1a1a1a;border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.item-button{width:100%;color:#fff;text-align:left;font:inherit;cursor:pointer}
+.item-left{display:flex;gap:12px;align-items:center}
+.item-icon{width:36px;height:36px;background:#1a1a1a;border-radius:10px;display:grid;place-items:center}
+
+.edit-btn{width:100%;margin-top:16px;background:#fff;color:#000;border:none;border-radius:16px;padding:14px;font-weight:800;display:flex;justify-content:center;gap:6px;align-items:center;cursor:pointer}
+.edit-dialog{width:min(420px,calc(100% - 28px));background:#111;color:#fff;border:1px solid #333;border-radius:16px;padding:20px}
+.edit-dialog::backdrop{background:rgba(0,0,0,.75)}
+.edit-dialog h2{font-size:18px;margin-bottom:16px}
+.edit-dialog label{display:block;font-size:11px;opacity:.7;margin:12px 0 5px}
+.edit-dialog input,.edit-dialog select{width:100%;background:#000;color:#fff;border:1px solid #333;border-radius:8px;padding:11px;font:inherit}
+.dialog-actions{display:flex;gap:8px;margin-top:18px}
+.dialog-actions button{flex:1;border:1px solid #333;border-radius:8px;padding:11px;font-weight:700;cursor:pointer}
+.dialog-actions button[type=submit]{background:#fff;color:#000}
+
+#drawer{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:99;display:none}
+#drawer.open{display:block}
+.panel{width:300px;height:100%;background:#0f0f0f;border-right:1px solid #222;padding:20px}
+.menu{margin-top:18px;display:grid;gap:4px}
+.menu a{padding:12px 14px;color:#fff;text-decoration:none;font-size:14px;font-weight:600;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.menu a.active{background:#1a1a1a}
+
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0f0f0f;border-top:1px solid #222;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 14px;z-index:20}
+.nav-item{text-align:center;text-decoration:none;color:#666;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-item.active{color:#fff}
+</style>
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;gap:10px;align-items:center">
+    <div class="icon-btn" onclick="toggle()"><span class="material-symbols-rounded">menu</span></div>
+    <b>Profile</b>
+  </div>
+  <a href="home.html" class="icon-btn"><span class="material-symbols-rounded">close</span></a>
+</div>
+
+<div id="drawer" onclick="toggle()"><div class="panel" onclick="event.stopPropagation()">
+  <div style="background:#1a1a1a;border:1px solid #222;border-radius:18px;padding:14px;display:flex;gap:12px;align-items:center">
+    <div id="drawerInitial" style="width:42px;height:42px;border-radius:100px;background:#fff;color:#000;display:grid;place-items:center;font-weight:800">L</div>
+    <div><b id="drawerName">Learner</b><br><small style="opacity:.6" id="drawerStats">0 practice points</small></div>
+  </div>
+  <div class="menu">
+    <a href="home.html"><span style="display:flex;gap:10px;align-items:center"><span class="material-symbols-rounded">home</span> Home</span><span class="material-symbols-rounded">chevron_right</span></a>
+    <a href="practice.html"><span style="display:flex;gap:10px;align-items:center"><span class="material-symbols-rounded">edit_note</span> Study</span><span class="material-symbols-rounded">chevron_right</span></a>
+    <a href="community.html"><span style="display:flex;gap:10px;align-items:center"><span class="material-symbols-rounded">forum</span> Subject rooms</span><span class="material-symbols-rounded">chevron_right</span></a>
+    <a href="educator.html"><span style="display:flex;gap:10px;align-items:center"><span class="material-symbols-rounded">co_present</span> Educator workspace</span><span class="material-symbols-rounded">chevron_right</span></a>
+    <a href="leaderboard.html"><span style="display:flex;gap:10px;align-items:center"><span class="material-symbols-rounded">trophy</span> Leaderboard</span></a>
+    <a class="active" href="profile.html"><span style="display:flex;gap:10px;align-items:center"><span class="material-symbols-rounded">person</span> Profile</span></a>
+  </div>
+</div></div>
+
+<div class="profile-card">
+  <div class="avatar" id="profileInitial">L</div>
+  <h2 id="profileName">Learner</h2>
+  <small style="opacity:.6" id="profileMeta">Set up your learner profile</small>
+  <div class="badge-row">
+    <div class="badge" id="gradeBadge"><span class="material-symbols-rounded" style="font-size:16px">school</span> Grade not set</div>
+    <div class="badge" id="provinceBadge"><span class="material-symbols-rounded" style="font-size:16px">location_on</span> Province not set</div>
+    <div class="badge" id="languageBadge"><span class="material-symbols-rounded" style="font-size:16px">language</span> English</div>
+  </div>
+</div>
+
+<div class="stats">
+  <div class="stat"><small><span class="material-symbols-rounded" style="font-size:12px">stars</span> Points</small><b id="profilePoints">0</b></div>
+  <div class="stat"><small><span class="material-symbols-rounded" style="font-size:12px">library_books</span> Questions</small><b id="profileQuestions">0</b></div>
+  <div class="stat"><small><span class="material-symbols-rounded" style="font-size:12px">task_alt</span> Practised</small><b id="profileDone">0</b></div>
+</div>
+
+<div class="section">
+  <div class="section-head"><span>ACCOUNT</span></div>
+  <div class="item"><div class="item-left"><div class="item-icon"><span class="material-symbols-rounded">badge</span></div><div><b style="font-size:13px">Display Name</b><br><small style="opacity:.5" id="accountName">Not set</small></div></div></div>
+  <div class="item"><div class="item-left"><div class="item-icon"><span class="material-symbols-rounded">school</span></div><div><b style="font-size:13px">Grade</b><br><small style="opacity:.5" id="accountGrade">Not set</small></div></div></div>
+  <div class="item"><div class="item-left"><div class="item-icon"><span class="material-symbols-rounded">mail</span></div><div><b style="font-size:13px">Email</b><br><small style="opacity:.5" id="accountEmail">Not set</small></div></div></div>
+  <div class="item"><div class="item-left"><div class="item-icon"><span class="material-symbols-rounded">manage_accounts</span></div><div><b style="font-size:13px">Account type</b><br><small style="opacity:.5" id="accountRole">Learner</small></div></div></div>
+  <div class="item"><div class="item-left"><div class="item-icon"><span class="material-symbols-rounded">confirmation_number</span></div><div><b style="font-size:13px">Student number</b><br><small style="opacity:.5" id="accountStudentNumber">Not provided</small></div></div></div>
+</div>
+
+<div class="section">
+  <div class="section-head"><span>SETTINGS</span></div>
+  <div class="item"><div class="item-left"><div class="item-icon"><span class="material-symbols-rounded">contrast</span></div><b style="font-size:13px">Appearance</b></div><select id="themeSelect" aria-label="Colour theme" style="background:#000;color:#fff;border:1px solid #333;border-radius:8px;padding:8px"><option value="mono-dark">Black & white</option><option value="mono-light">White & black</option><option value="blue-yellow">Blue & yellow</option><option value="yellow-blue">Yellow & blue</option><option value="pink-white">Pink & white</option><option value="white-pink">White & pink</option><option value="green-white">Green & white</option><option value="white-green">White & green</option></select></div>
+  <button class="item item-button" id="notificationToggle" type="button" aria-pressed="false"><span class="item-left"><span class="item-icon"><span class="material-symbols-rounded">notifications</span></span><b style="font-size:13px">Study reminders</b></span><span class="material-symbols-rounded" id="notificationIcon">toggle_off</span></button>
+  <button class="item item-button" type="button" onclick="logout()"><span class="item-left"><span class="item-icon"><span class="material-symbols-rounded">logout</span></span><b style="font-size:13px">Log Out</b></span><span class="material-symbols-rounded" style="opacity:.5">chevron_right</span></button>
+</div>
+
+<button class="edit-btn" type="button" onclick="openEdit()"><span class="material-symbols-rounded">edit</span> Edit Profile</button>
+
+<dialog class="edit-dialog" id="editDialog">
+  <form id="editForm">
+    <h2>Edit learner profile</h2>
+    <label for="editName">Display name</label><input id="editName" maxlength="60" required>
+    <label for="editEmail">Email</label><input id="editEmail" type="email">
+    <label for="editGrade">Grade</label><select id="editGrade"><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select>
+    <label for="editProvince">Province</label><select id="editProvince"><option value="">Select province</option><option value="gauteng">Gauteng</option><option value="kzn">KwaZulu-Natal</option><option value="westerncape">Western Cape</option><option value="easterncape">Eastern Cape</option><option value="limpopo">Limpopo</option><option value="mpumalanga">Mpumalanga</option><option value="northwest">North West</option><option value="freestate">Free State</option><option value="northerncape">Northern Cape</option></select>
+    <label for="editLanguage">Mathematics language</label><select id="editLanguage"><option value="en">English</option><option value="af">Afrikaans</option><option value="both">English and Afrikaans</option></select>
+    <label for="editStudentNumber">Student number (optional)</label><input id="editStudentNumber" maxlength="40" autocomplete="off">
+    <div class="dialog-actions"><button type="button" onclick="document.getElementById('editDialog').close()">Cancel</button><button type="submit">Save changes</button></div>
+  </form>
+</dialog>
+
+<div class="bottom-nav">
+  <a href="home.html" class="nav-item"><span class="material-symbols-rounded">home</span>HOME</a>
+  <a href="practice.html" class="nav-item"><span class="material-symbols-rounded">edit_note</span>STUDY</a>
+  <a href="leaderboard.html" class="nav-item"><span class="material-symbols-rounded">trophy</span>BOARD</a>
+  <a href="profile.html" class="nav-item active"><span class="material-symbols-rounded">person</span>PROFILE</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="app-supabase.js"></script>
+<script>
+let remoteStudentNumber=''
+function toggle(){document.getElementById('drawer').classList.toggle('open')}
+function readProfile(){try{return JSON.parse(localStorage.getItem('user_profile')||'{}')||{}}catch{return {}}}
+function renderProfile(){
+  const profile=readProfile()
+  const questions=JSON.parse(localStorage.getItem('sa_exam_questions')||'[]')
+  const name=profile.name||'Learner'
+  const initial=name.trim().charAt(0).toUpperCase()||'L'
+  const grade=profile.grade?`Grade ${profile.grade}`:'Grade not set'
+  const provinceNames={gauteng:'Gauteng',kzn:'KwaZulu-Natal',westerncape:'Western Cape',easterncape:'Eastern Cape',limpopo:'Limpopo',mpumalanga:'Mpumalanga',northwest:'North West',freestate:'Free State',northerncape:'Northern Cape'}
+  const languageNames={en:'English',af:'Afrikaans',both:'English and Afrikaans'}
+  const province=provinceNames[profile.province]||'Province not set'
+  const requestedRole=profile.requestedRole||profile.role||'learner'
+  const accountRole=requestedRole==='teacher'&&profile.role!=='teacher'
+    ?'Teacher application pending approval'
+    :requestedRole==='school_admin'?'School administrator'
+      :requestedRole.charAt(0).toUpperCase()+requestedRole.slice(1)
+  const done=questions.filter(question=>question.solved).length
+  document.getElementById('profileInitial').textContent=initial
+  document.getElementById('drawerInitial').textContent=initial
+  document.getElementById('profileName').textContent=name
+  document.getElementById('drawerName').textContent=name
+  document.getElementById('profileMeta').textContent=`${grade} • South Africa`
+  document.getElementById('gradeBadge').innerHTML=`<span class="material-symbols-rounded" style="font-size:16px">school</span>${grade}`
+  document.getElementById('provinceBadge').innerHTML=`<span class="material-symbols-rounded" style="font-size:16px">location_on</span>${province}`
+  document.getElementById('languageBadge').innerHTML=`<span class="material-symbols-rounded" style="font-size:16px">language</span>${languageNames[profile.maths_language]||'English'}`
+  document.getElementById('profilePoints').textContent=Number(profile.points)||0
+  document.getElementById('profileQuestions').textContent=questions.length
+  document.getElementById('profileDone').textContent=done
+  document.getElementById('drawerStats').textContent=`${Number(profile.points)||0} practice points`
+  document.getElementById('accountName').textContent=profile.name||'Not set'
+  document.getElementById('accountGrade').textContent=profile.grade?`Grade ${profile.grade}`:'Not set'
+  document.getElementById('accountEmail').textContent=profile.email||'Not set'
+  document.getElementById('accountRole').textContent=accountRole
+  document.getElementById('accountStudentNumber').textContent=remoteStudentNumber||'Not provided'
+  const enabled=localStorage.getItem('sa_exam_notifications')==='true'
+  document.getElementById('notificationToggle').setAttribute('aria-pressed',String(enabled))
+  document.getElementById('notificationIcon').textContent=enabled?'toggle_on':'toggle_off'
+  document.getElementById('themeSelect').value=document.documentElement.dataset.theme||'mono-dark'
+}
+function openEdit(){
+  const profile=readProfile()
+  document.getElementById('editName').value=profile.name||''
+  document.getElementById('editEmail').value=profile.email||''
+  document.getElementById('editGrade').value=profile.grade||'12'
+  document.getElementById('editProvince').value=profile.province||''
+  document.getElementById('editLanguage').value=profile.maths_language||'en'
+  document.getElementById('editStudentNumber').value=remoteStudentNumber
+  document.getElementById('editDialog').showModal()
+}
+document.getElementById('editForm').addEventListener('submit',async event=>{
+  event.preventDefault()
+  const profile=readProfile()
+  profile.name=document.getElementById('editName').value.trim()
+  profile.email=document.getElementById('editEmail').value.trim()
+  profile.grade=document.getElementById('editGrade').value
+  profile.province=document.getElementById('editProvince').value
+  profile.maths_language=document.getElementById('editLanguage').value
+  const studentNumber=document.getElementById('editStudentNumber').value.trim()||null
+  try{
+    const client=window.SAExamSupabase.getClient()
+    const {data:{user},error:userError}=await client.auth.getUser()
+    if(userError)throw userError
+    if(!user)throw new Error('Sign in before editing your saved profile.')
+    if(profile.email&&profile.email!==user.email){
+      const {error:emailError}=await client.auth.updateUser({email:profile.email})
+      if(emailError)throw emailError
+    }
+    const {error}=await client.from('profiles').update({
+      full_name:profile.name,
+      grade:Number(profile.grade),
+      province:profile.province||null,
+      maths_language:profile.maths_language,
+      student_number:studentNumber
+    }).eq('id',user.id)
+    if(error)throw error
+  }catch(error){
+    alert(error.message||'Could not save your profile. Please try again.')
+    return
+  }
+  localStorage.setItem('user_profile',JSON.stringify(profile))
+  remoteStudentNumber=studentNumber||''
+  document.getElementById('editDialog').close()
+  renderProfile()
+  if(profile.email!==localStorage.getItem('session_email'))alert('Check your new email inbox to confirm the address change.')
+})
+document.getElementById('notificationToggle').addEventListener('click',()=>{
+  localStorage.setItem('sa_exam_notifications',String(document.getElementById('notificationToggle').getAttribute('aria-pressed')!=='true'))
+  renderProfile()
+})
+document.getElementById('themeSelect').addEventListener('change',event=>window.setAppTheme(event.target.value))
+async function logout(){
+  try{
+    const {error}=await window.SAExamSupabase.getClient().auth.signOut()
+    if(error)throw error
+  }catch(error){alert(error.message||'Could not sign out. Please try again.');return}
+  localStorage.removeItem('session_email')
+  location.href='login.html'
+}
+renderProfile()
+</script>
+<script>
+;(async()=>{
+  try{
+    const client=window.SAExamSupabase.getClient()
+    const {data:{user},error:userError}=await client.auth.getUser()
+    if(userError)throw userError
+    if(!user)return
+    const {data,error}=await client.from('profiles')
+      .select('full_name, grade, province, maths_language, student_number, role')
+      .eq('id',user.id)
+      .single()
+    if(error)throw error
+    const profile=readProfile()
+    Object.assign(profile,{
+      name:data.full_name||profile.name||'Learner',
+      email:user.email||profile.email||'',
+      grade:data.grade||profile.grade||'',
+      province:data.province||'',
+      maths_language:data.maths_language||'en',
+      role:data.role||'learner',
+      requestedRole:user.user_metadata?.requested_role||'learner',
+    })
+    remoteStudentNumber=data.student_number||''
+    localStorage.setItem('user_profile',JSON.stringify(profile))
+    localStorage.setItem('session_email',user.email||'')
+    renderProfile()
+  }catch(error){
+    const status=document.createElement('p')
+    status.className='section-head'
+    status.textContent=error.message||'Could not load your Supabase profile.'
+    document.querySelector('.section').prepend(status)
+  }
+})()
+</script>
+</body>
+</html>

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Study Tools | SA Exam Tracker</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#f4f4f4;font:14px/1.5 Inter,system-ui,sans-serif;padding:20px 16px 100px}
+.shell{max-width:980px;margin:auto}
+a{color:inherit}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.icon-btn{width:42px;height:42px;border:1px solid #303030;border-radius:8px;background:#1a1a1a;display:grid;place-items:center;text-decoration:none}
+h1{font-size:25px;margin:0}
+.sub{font-size:12px;color:#a3a3a3}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool{border:1px solid #303030;background:#111;border-radius:8px;padding:15px;min-width:0}
+.tool h2{font-size:15px;margin:0 0 3px;display:flex;align-items:center;gap:7px}
+.tool p{font-size:11px;color:#a3a3a3;margin:0 0 12px;line-height:1.45}
+.row{display:flex;align-items:center;gap:8px}
+.row.wrap{flex-wrap:wrap}
+input,select{min-width:0;width:100%;background:#080808;border:1px solid #383838;border-radius:6px;color:#f4f4f4;padding:10px;font:inherit;font-size:12px}
+input[type=checkbox]{width:17px;height:17px;accent-color:#fff}
+label{font-size:11px;color:#b5b5b5}
+button,.button{border:1px solid #444;border-radius:6px;background:#1a1a1a;color:#fff;padding:9px 11px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+button.primary,.button.primary{background:#fff;color:#000;border-color:#fff}
+button.danger{border-color:#666;color:#ddd}
+.stat{font-size:34px;font-weight:800;line-height:1;margin:7px 0}
+.small{font-size:10px;color:#a3a3a3}
+.stack{display:grid;gap:8px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.list{display:grid;gap:6px;margin-top:10px}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;background:#080808;border:1px solid #292929;border-radius:6px;font-size:11px}
+.list-item p{margin:0;color:#ddd}
+.surge-complete{animation:study-surge .65s ease-out}
+@keyframes study-surge{0%{transform:scale(1)}45%{transform:scale(1.08)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.surge-complete{animation:none}}
+.warning{font-size:10px;color:#b8b8b8;margin-top:10px}
+.status{font-size:11px;color:#a3a3a3;min-height:18px;margin-top:8px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#101010;border-top:1px solid #303030;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 14px;z-index:20}
+.nav-item{text-decoration:none;color:#858585;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-item.active{color:#fff}
+@media(max-width:680px){body{padding:14px 12px 94px}.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="header"><a class="icon-btn" href="home.html" aria-label="Back to home"><span class="material-symbols-rounded">arrow_back</span></a><div><h1>Study tools</h1><span class="sub">Planning for your South African school year</span></div></header>
+  <div class="grid">
+    <section class="tool" aria-labelledby="countdownTitle">
+      <h2 id="countdownTitle"><span class="material-symbols-rounded">event</span>Exam countdown</h2>
+      <p>Set your next exam date. This date stays on this device.</p>
+      <div class="row"><input id="examDate" type="date" aria-label="Next exam date"><button class="primary" id="saveDate">Save date</button></div>
+      <div class="stat" id="countdownValue">--</div><div class="small" id="countdownLabel">Choose an exam date</div>
+    </section>
+    <section class="tool" aria-labelledby="timerTitle">
+      <h2 id="timerTitle"><span class="material-symbols-rounded">timer</span>Focus timer</h2>
+      <p>Work in a short, focused block. Keep the screen open while the timer runs.</p>
+      <div class="row"><select id="focusMinutes" aria-label="Focus length"><option value="15">15 minutes</option><option value="25" selected>25 minutes</option><option value="45">45 minutes</option></select><button class="primary" id="timerStart">Start</button><button id="timerReset" aria-label="Reset timer"><span class="material-symbols-rounded">restart_alt</span></button></div>
+      <div class="stat" id="timerDisplay">25:00</div><div class="status" id="timerStatus" aria-live="polite">Ready when you are.</div>
+    </section>
+    <section class="tool" aria-labelledby="plannerTitle">
+      <h2 id="plannerTitle"><span class="material-symbols-rounded">calendar_month</span>Smart study planner</h2>
+      <p>Add realistic subject blocks and mark each one complete.</p>
+      <form class="stack" id="sessionForm">
+        <div class="form-grid"><input id="sessionSubject" placeholder="Subject or topic" required maxlength="60"><input id="sessionDate" type="date" required></div>
+        <div class="form-grid"><input id="sessionTime" type="time" required><input id="sessionMinutes" type="number" min="15" max="240" step="5" value="45" aria-label="Session length in minutes"></div>
+        <button class="primary" type="submit"><span class="material-symbols-rounded">add</span>Add study session</button>
+      </form>
+      <div class="list" id="sessionList"></div>
+    </section>
+    <section class="tool" aria-labelledby="powerTitle">
+      <h2 id="powerTitle"><span class="material-symbols-rounded">offline_bolt</span>Load-shedding mode</h2>
+      <p>Prepare downloadable papers, notes and charged-device study tasks before an outage.</p>
+      <label class="row"><input id="powerMode" type="checkbox">Prioritise offline study</label>
+      <div class="status" id="powerStatus"></div>
+      <div class="row wrap" style="margin-top:8px"><button id="reminderButton"><span class="material-symbols-rounded">notifications_active</span>Enable study reminders</button><span class="small">Requires browser permission; works only where notifications are supported.</span></div>
+    </section>
+      <p>Share a learner-controlled study summary with a parent or teacher.</p>
+      <div class="small" id="reportPreview"></div>
+      <button class="primary" id="shareReport" style="margin-top:10px"><span class="material-symbols-rounded">chat</span>Share with WhatsApp</button>
+      <div class="status" id="shareStatus" aria-live="polite"></div>
+    </section>
+    <section class="tool" aria-labelledby="dataTitle">
+      <h2 id="dataTitle"><span class="material-symbols-rounded">data_saver_on</span>Offline & data saver</h2>
+      <p>App pages and saved questions are cached after your first visit on localhost or HTTPS. Download papers separately for offline use; PDF and photo reading load only when requested.</p>
+      <label class="row"><input id="dataSaver" type="checkbox">Reduce optional online requests</label>
+      <div class="status" id="networkStatus" aria-live="polite"></div>
+    </section>
+  </div>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="home.html" class="nav-item"><span class="material-symbols-rounded">home</span>HOME</a>
+  <a href="practice.html" class="nav-item"><span class="material-symbols-rounded">edit_note</span>STUDY</a>
+  <a href="leaderboard.html" class="nav-item"><span class="material-symbols-rounded">trophy</span>BOARD</a>
+  <a href="profile.html" class="nav-item"><span class="material-symbols-rounded">person</span>PROFILE</a>
+</nav>
+<script>
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value))
+const today=new Date().toISOString().slice(0,10)
+document.getElementById('sessionDate').value=today
+const dateInput=document.getElementById('examDate')
+function renderCountdown(){
+  const date=dateInput.value||''
+  if(!date){document.getElementById('countdownValue').textContent='--';document.getElementById('countdownLabel').textContent='Choose an exam date';return}
+  const target=new Date(`${date}T00:00:00`)
+  const days=Math.ceil((target-new Date(new Date().toDateString()))/86400000)
+  document.getElementById('countdownValue').textContent=String(Math.abs(days))
+  document.getElementById('countdownLabel').textContent=days<0?'days since exam':days===0?'Exam day':'days until exam'
+}
+dateInput.value=localStorage.getItem('sa_exam_date')||''
+dateInput.addEventListener('change',renderCountdown)
+document.getElementById('saveDate').addEventListener('click',()=>{localStorage.setItem('sa_exam_date',dateInput.value);renderCountdown()})
+renderCountdown()
+const sessionKey='sa_exam_sessions'
+function renderSessions(){
+  const items=read(sessionKey,[]).sort((a,b)=>`${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))
+  document.getElementById('sessionList').innerHTML=items.length?items.map(item=>`<div class="list-item"><label class="row"><input type="checkbox" data-session="${item.id}" ${item.done?'checked':''}><span><b>${item.subject}</b><br><span class="small">${item.date} • ${item.time} • ${item.minutes} min${item.done?' • done':''}</span></span></label><button class="danger" data-remove-session="${item.id}" aria-label="Remove ${item.subject}"><span class="material-symbols-rounded">delete</span></button></div>`).join(''):'<div class="small">No sessions planned yet.</div>'
+  document.querySelectorAll('[data-session]').forEach(input=>input.addEventListener('change',()=>{
+    const sessions=read(sessionKey,[]);const session=sessions.find(item=>item.id===input.dataset.session);if(session)session.done=input.checked;write(sessionKey,sessions);renderSessions()
+  }))
+  document.querySelectorAll('[data-remove-session]').forEach(button=>button.addEventListener('click',()=>{write(sessionKey,read(sessionKey,[]).filter(item=>item.id!==button.dataset.removeSession));renderSessions()}))
+}
+document.getElementById('sessionForm').addEventListener('submit',event=>{
+  event.preventDefault()
+  const sessions=read(sessionKey,[])
+  sessions.push({id:`s-${Date.now()}`,subject:document.getElementById('sessionSubject').value.trim(),date:document.getElementById('sessionDate').value,time:document.getElementById('sessionTime').value,minutes:Number(document.getElementById('sessionMinutes').value),done:false})
+  write(sessionKey,sessions);event.target.reset();document.getElementById('sessionDate').value=today;document.getElementById('sessionMinutes').value='45';renderSessions()
+})
+renderSessions()
+const power=document.getElementById('powerMode')
+power.checked=localStorage.getItem('sa_exam_power_mode')==='true'
+function renderPower(){document.getElementById('powerStatus').textContent=power.checked?'Offline-first mode is on. Download papers and charge devices before outages.':'Offline-first mode is off.'}
+power.addEventListener('change',()=>{localStorage.setItem('sa_exam_power_mode',String(power.checked));renderPower()});renderPower()
+let remaining=25*60, timer=null
+function renderTimer(){document.getElementById('timerDisplay').textContent=`${String(Math.floor(remaining/60)).padStart(2,'0')}:${String(remaining%60).padStart(2,'0')}`}
+document.getElementById('focusMinutes').addEventListener('change',event=>{if(timer)return;remaining=Number(event.target.value)*60;renderTimer()})
+document.getElementById('timerStart').addEventListener('click',event=>{
+  document.getElementById('timerDisplay').classList.remove('surge-complete')
+  if(timer){clearInterval(timer);timer=null;event.currentTarget.textContent='Resume';document.getElementById('timerStatus').textContent='Paused.';return}
+  event.currentTarget.textContent='Pause';document.getElementById('timerStatus').textContent='Focus block in progress.'
+  timer=setInterval(()=>{
+    remaining=Math.max(0,remaining-1)
+    renderTimer()
+    if(!remaining){
+      clearInterval(timer);timer=null
+      document.getElementById('timerStart').textContent='Start again'
+      document.getElementById('timerStatus').textContent='Focus block complete. Take a short break.'
+      document.getElementById('timerDisplay').classList.add('surge-complete')
+      if('Notification'in window&&Notification.permission==='granted')new Notification('Focus block complete',{body:'Take a short break, then plan your next block.'})
+    }
+  },1000)
+})
+document.getElementById('timerReset').addEventListener('click',()=>{clearInterval(timer);timer=null;remaining=Number(document.getElementById('focusMinutes').value)*60;renderTimer();document.getElementById('timerStart').textContent='Start';document.getElementById('timerStatus').textContent='Ready when you are.'})
+renderTimer()
+document.getElementById('reminderButton').addEventListener('click',async()=>{
+  const status=document.getElementById('powerStatus')
+  if(!('Notification'in window)){status.textContent='Notifications are not supported in this browser.';return}
+  const permission=await Notification.requestPermission()
+  status.textContent=permission==='granted'?'Study reminders are enabled for this browser.':`Notification permission: ${permission}.`
+})
+const explanations={
+  'Algebra':'Algebra uses letters to stand for numbers. To solve an equation, keep both sides balanced: whatever you do to one side, do to the other. Check your answer by substituting it back into the original equation.',
+  'Functions':'A function is a rule that gives one output for each input. For a graph, look at the intercepts, turning points, shape and asymptotes. Substitute a point into the rule to check whether it lies on the graph.',
+  'Patterns and sequences':'A sequence follows a pattern. First check the difference between terms; if it is constant, use an arithmetic rule. If the second differences are constant, test a quadratic rule. Substitute known term numbers to verify your formula.',
+  'Differential calculus':'A derivative tells you the gradient of a curve at a point. Differentiate the rule, then substitute the x-value. For turning points, set the derivative to zero and use the original function to find the coordinates.',
+  'Analytical geometry':'Analytical geometry uses coordinates to describe shapes. Keep the gradient, distance and midpoint formulas handy. Write down the coordinates first, substitute carefully, and state what each result means for the diagram.',
+  'Euclidean geometry':'A geometry proof is a chain of reasons. Mark equal sides and angles, identify a theorem that connects them, then write one reason next to each statement. Do not rely on how the drawing looks.',
+  'Trigonometry':'Trigonometry connects angles and side lengths. Label the triangle, decide which sides are opposite, adjacent and hypotenuse, then choose sine, cosine or tangent. Keep your calculator in the correct angle mode.',
+  'Probability':'Probability measures how likely an outcome is, from 0 to 1. List the possible outcomes, count the favourable ones, and divide by the total when outcomes are equally likely. Check whether events are independent before multiplying.',
+  'Statistics':'Statistics describes a set of data. The mean is the total divided by the number of values; the median is the middle after sorting; the mode appears most often. Read the question to see which summary best fits.',
+}
+document.getElementById('explainButton').addEventListener('click',()=>{
+  const topic=document.getElementById('explainTopic').value
+  document.getElementById('explanation').textContent=explanations[topic]
+})
+document.getElementById('buildSheet').addEventListener('click',()=>{
+  const questions=read('sa_exam_questions',[])
+  const topics=[...new Set(questions.map(question=>question.topic||'Other'))].sort()
+  const sheet=topics.length?topics.map(topic=>{
+    const prompts=questions.filter(question=>(question.topic||'Other')===topic)
+    return `${topic.toUpperCase()}\n${prompts.map((question,index)=>`${index+1}. ${question.text}\n   Source: ${question.sourceName||'Added manually'}\n   My method / reminder: ______________________________`).join('\n\n')}`
+  }).join('\n\n'):'No saved questions yet. Add questions from a paper in Topic Practice, then build your revision sheet.'
+  document.getElementById('revisionSheet').value=sheet
+  document.getElementById('sheetStatus').textContent=topics.length?`${questions.length} questions grouped under ${topics.length} topics.`:'Add practice questions to create a topic-grouped sheet.'
+})
+document.getElementById('downloadSheet').addEventListener('click',()=>{
+  const content=document.getElementById('revisionSheet').value.trim()
+  if(!content){document.getElementById('sheetStatus').textContent='Build a revision sheet first.';return}
+  const url=URL.createObjectURL(new Blob([content],{type:'text/plain;charset=utf-8'}))
+  const link=document.createElement('a');link.href=url;link.download='sa-exam-revision-sheet.txt';link.click();URL.revokeObjectURL(url)
+})
+const learner=read('user_profile',{})
+const questions=read('sa_exam_questions',[])
+const report=`${learner.name||'Learner'} (${learner.grade?`Grade ${learner.grade}`:'South African learner'}): ${questions.filter(question=>question.solved).length} questions practised, ${questions.length} saved for revision.`
+document.getElementById('reportPreview').textContent=report
+document.getElementById('shareReport').addEventListener('click',()=>{location.href=`https://wa.me/?text=${encodeURIComponent(report)}`})
+const saver=document.getElementById('dataSaver')
+saver.checked=localStorage.getItem('sa_exam_data_saver')==='true'
+saver.addEventListener('change',()=>{localStorage.setItem('sa_exam_data_saver',String(saver.checked));document.getElementById('networkStatus').textContent=saver.checked?'Data saver preference saved on this device.':'Data saver is off.'})
+function showNetwork(){document.getElementById('networkStatus').textContent=navigator.onLine?'Online. Saved study data remains on this device.':'Offline. Saved questions and planner are still available.'}
+window.addEventListener('online',showNetwork);window.addEventListener('offline',showNetwork);showNetwork()
+</script>
+</body>
+</html>

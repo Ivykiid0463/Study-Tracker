@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<style>
+*{margin:0; padding:0; box-sizing:border-box; font-family:Inter,sans-serif}
+body{background:#f7f7f7; padding:16px}
+.header{display:flex; align-items:center; gap:12px; margin-bottom:16px}
+.back{background:#fff; width:40px; height:40px; border-radius:100px; display:grid; place-items:center; text-decoration:none; color:#000; border:1px solid #e5e5e5}
+
+.tabs{display:flex; background:#fff; padding:4px; border-radius:100px; border:1px solid #e5e5e5; margin-bottom:16px}
+.tabs button{flex:1; padding:10px; border:none; border-radius:100px; background:transparent; font-weight:bold; cursor:pointer}
+.tabs button.active{background:#000; color:#fff}
+
+.sub-filter{display:flex; gap:8px; overflow:auto; margin-bottom:16px; padding-bottom:4px}
+.sub-filter button{white-space:nowrap; padding:8px 14px; border-radius:100px; border:1px solid #e5e5e5; background:#fff; font-size:13px}
+.sub-filter button.active{background:#000; color:#fff; border-color:#000}
+
+.top3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:20px; align-items:end}
+.podium{background:#fff; border-radius:20px; padding:14px; text-align:center; border:1px solid #e5e5e5}
+.podium.first{border:2px solid #000; transform:scale(1.05); padding:20px 14px}
+.podium.avatar{width:48px; height:48px; background:#eee; border-radius:100px; margin:0 auto 8px; display:grid; place-items:center; font-weight:bold}
+.podium b{display:block; font-size:14px}
+.podium span{font-size:11px; opacity:0.6}
+.prize{margin-top:8px; background:#000; color:#fff; font-size:11px; padding:4px 8px; border-radius:100px; display:inline-block}
+
+.list{background:#fff; border-radius:20px; border:1px solid #e5e5e5; overflow:hidden}
+.row{display:flex; justify-content:space-between; align-items:center; padding:14px 16px; border-bottom:1px solid #f5f5f5}
+.row.me{background:#f0f0f0}
+.row.left{display:flex; gap:10px; align-items:center}
+.rank{width:24px; font-weight:bold; opacity:0.5}
+.points{font-weight:bold}
+.term{font-size:11px; opacity:0.5; text-align:center; margin-top:16px}
+.analytics-shell{max-width:980px;margin:0 auto;padding:18px 14px 96px}
+.header{margin-bottom:20px}
+.back{border-radius:8px}
+.header h1{font-size:24px}
+.header p{font-size:12px;color:#777;margin-top:3px}
+.summary-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.metric,.analytics-panel{background:#fff;border:1px solid #d5d5d5;border-radius:8px}
+.metric{padding:13px}
+.metric small{display:block;color:#666;font-size:10px;text-transform:uppercase}
+.metric b{display:block;font-size:23px;margin-top:5px}
+.filter-row{display:flex;align-items:center;gap:10px;margin:12px 0}
+.filter-row label{font-size:12px;color:#666}
+.filter-row select{max-width:260px;padding:9px 10px;border:1px solid #ccc;border-radius:6px;background:#fff;color:#111;font:inherit}
+.analytics-panel{padding:0 14px;margin:10px 0}
+.analytics-panel>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;font-weight:700;font-size:14px}
+.analytics-panel>summary::-webkit-details-marker{display:none}
+.panel-count{font-size:11px;color:#666;font-weight:400}
+.hint{font-size:11px;line-height:1.5;color:#666;margin:0 0 12px}
+.topic-list{display:grid;gap:7px;padding-bottom:12px}
+.topic-detail{border:1px solid #ddd;border-radius:6px;padding:0 10px}
+.topic-detail>summary,.question-detail>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:11px 0}
+.topic-detail>summary::-webkit-details-marker,.question-detail>summary::-webkit-details-marker{display:none}
+.topic-title{font-size:12px;font-weight:700}
+.topic-stats{font-size:10px;color:#666;text-align:right}
+.topic-body{border-top:1px solid #e5e5e5;padding:10px 0}
+.recommendation{font-size:11px;color:#333;border-left:2px solid #333;padding:7px 9px;margin:0 0 10px;background:#f4f4f4}
+.question-list{display:grid;gap:5px}
+.question-detail{border-top:1px solid #e8e8e8;padding:0 7px}
+.question-title{font-size:11px;font-weight:600;min-width:0;overflow-wrap:anywhere}
+.question-meta{font-size:10px;color:#666;text-align:right;white-space:nowrap}
+.question-body{padding:0 0 11px;font-size:11px;line-height:1.55;color:#444;white-space:pre-wrap;overflow-wrap:anywhere}
+.question-status{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.status-chip{border:1px solid #ccc;border-radius:4px;padding:2px 6px;font-size:9px;color:#333}
+.empty{padding:22px;border:1px dashed #bbb;border-radius:7px;color:#666;text-align:center;font-size:12px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #ddd;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 14px;z-index:20}
+.nav-item{text-decoration:none;color:#777;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-item.active{color:#111}
+@media(max-width:600px){body{padding:0}.analytics-shell{padding:14px 12px 94px}.summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:11px}.metric b{font-size:20px}.filter-row{align-items:flex-start;flex-direction:column}.filter-row select{max-width:none;width:100%}.topic-stats{max-width:130px}}
+</style>
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+</head>
+<body>
+
+<div class="header">
+<main class="analytics-shell">
+  <header class="header"><a href="home.html" class="back" aria-label="Back to home">←</a><div><h1>Learning analytics</h1><p>Personal progress from your saved study activity</p></div></header>
+  <div class="filter-row"><label for="subjectFilter">Subject</label><select id="subjectFilter" aria-label="Filter analytics by subject"></select></div>
+  <section class="summary-grid" id="summaryGrid" aria-live="polite"></section>
+  <details class="analytics-panel" open>
+    <summary><span>Topic breakdown</span><span class="panel-count" id="topicCount"></span></summary>
+    <p class="hint">Open a topic for question-level time, attempts, flags, and a suggested next step. Time is tracked only while a question is visible.</p>
+    <div class="topic-list" id="topicList"></div>
+  </details>
+  <details class="analytics-panel" open>
+    <summary><span>Questions needing attention</span><span class="panel-count" id="attentionCount"></span></summary>
+    <p class="hint">This view uses your explicit mistake flags, saved answers, practice status, and tracked time. It does not infer a mark or use AI.</p>
+    <div class="topic-list" id="attentionList"></div>
+  </details>
+  <div class="empty" id="emptyAnalytics" hidden>No study activity yet. Import a paper, answer questions, and mark difficult questions for this dashboard to grow.</div>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="home.html" class="nav-item"><span class="material-symbols-rounded">home</span>HOME</a>
+  <a href="practice.html" class="nav-item"><span class="material-symbols-rounded">edit_note</span>STUDY</a>
+  <a href="leaderboard.html" class="nav-item active"><span class="material-symbols-rounded">monitoring</span>ANALYTICS</a>
+  <a href="profile.html" class="nav-item"><span class="material-symbols-rounded">person</span>PROFILE</a>
+</nav>
+
+<script>
+const questions=(()=>{try{return JSON.parse(localStorage.getItem('sa_exam_questions')||'[]')}catch{return []}})()
+const subjectFilter=document.getElementById('subjectFilter')
+const subjects=[...new Set(questions.map(question=>question.subject).filter(Boolean))].sort()
+subjectFilter.innerHTML='<option value="">All subjects</option>'+subjects.map(subject=>`<option value="${escapeHTML(subject)}">${escapeHTML(subject)}</option>`).join('')
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function formatTime(milliseconds){
+  if(!milliseconds)return 'Not tracked yet'
+  const seconds=Math.round(milliseconds/1000)
+  return seconds<60?`${seconds}s`:`${Math.floor(seconds/60)}m ${String(seconds%60).padStart(2,'0')}s`
+}
+function recommendation(items,averageMs,flagged){
+  const attempted=items.filter(question=>String(question.answer||'').trim()||question.solved).length
+  if(flagged.length)return `Revisit ${flagged.length} flagged ${flagged.length===1?'question':'questions'}: review the worked example for this topic, then retry without looking at the memo.`
+  if(averageMs>=5*60*1000)return 'Your tracked time is high for this set. Break the topic into one sub-question at a time and review the method before retrying.'
+  if(attempted<items.length)return `${items.length-attempted} questions have no saved answer or completion mark. Try one under timed conditions, then compare it with the memo.`
+  if(items.every(question=>question.solved))return 'All questions in this set are marked practised. Revisit this topic in a later revision session to strengthen recall.'
+  return 'Keep practising this topic. Save an answer and mark questions practised to build a clearer progress record.'
+}
+function questionRow(question){
+  const state=question.mistake?'Flagged for review':question.solved?'Marked practised':String(question.answer||'').trim()?'Answer saved':'Not attempted'
+  return `<details class="question-detail"><summary><span class="question-title">${escapeHTML(question.questionNumber?`Q${question.questionNumber}`:'Question')} • ${escapeHTML(question.topic||'Other')}</span><span class="question-meta">${formatTime(Number(question.timeSpentMs)||0)} · ${state}</span></summary><div class="question-body">${escapeHTML(question.text)}<div class="question-status"><span class="status-chip">${state}</span><span class="status-chip">${escapeHTML(question.sourceName||'Added manually')}</span>${question.answeredAt?`<span class="status-chip">Answered ${new Date(question.answeredAt).toLocaleDateString()}</span>`:''}${question.solvedAt?`<span class="status-chip">Practised ${new Date(question.solvedAt).toLocaleDateString()}</span>`:''}</div></div></details>`
+}
+function renderAnalytics(){
+  const selected=questions.filter(question=>!subjectFilter.value||question.subject===subjectFilter.value)
+  const completed=selected.filter(question=>question.solved).length
+  const answered=selected.filter(question=>String(question.answer||'').trim()).length
+  const flagged=selected.filter(question=>question.mistake).length
+  const trackedMs=selected.reduce((total,question)=>total+(Number(question.timeSpentMs)||0),0)
+  const worked=selected.filter(question=>Number(question.timeSpentMs)>0).length
+  const averageMs=worked?trackedMs/worked:0
+  document.getElementById('summaryGrid').innerHTML=[
+    ['Questions',selected.length],['Practised',completed],['Answers saved',answered],['Time tracked',trackedMs?formatTime(trackedMs):'--']
+  ].map(([label,value])=>`<div class="metric"><small>${label}</small><b>${value}</b></div>`).join('')
+  const topics=[...new Set(selected.map(question=>question.topic||'Other'))].sort()
+  document.getElementById('topicCount').textContent=`${topics.length} topics`
+  document.getElementById('attentionCount').textContent=`${flagged} flagged`
+  document.getElementById('emptyAnalytics').hidden=selected.length>0
+  document.getElementById('topicList').innerHTML=topics.map(topic=>{
+    const items=selected.filter(question=>(question.topic||'Other')===topic)
+    const topicCompleted=items.filter(question=>question.solved).length
+    const topicFlagged=items.filter(question=>question.mistake)
+    const topicTracked=items.filter(question=>Number(question.timeSpentMs)>0)
+    const time=items.reduce((total,question)=>total+(Number(question.timeSpentMs)||0),0)
+    const avg=topicTracked.length?time/topicTracked.length:0
+    return `<details class="topic-detail"><summary><span class="topic-title">${escapeHTML(topic)}</span><span class="topic-stats">${topicCompleted}/${items.length} practised · ${formatTime(time)} tracked</span></summary><div class="topic-body"><p class="recommendation">${escapeHTML(recommendation(items,avg,topicFlagged))}</p><div class="question-list">${items.map(questionRow).join('')}</div></div></details>`
+  }).join('')
+  const attention=selected.filter(question=>question.mistake||(!question.solved&&!String(question.answer||'').trim()&&Number(question.timeSpentMs)>0))
+  document.getElementById('attentionList').innerHTML=attention.length?attention.map(questionRow).join(''):'<div class="empty">No flagged or partly worked questions in this selection. Mark mistakes in Study to see targeted review suggestions here.</div>'
+}
+subjectFilter.addEventListener('change',renderAnalytics)
+renderAnalytics()
+</script>
+</body>
+</html>

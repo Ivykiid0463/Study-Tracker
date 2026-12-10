@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign Up | SA Exam Tracker</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,sans-serif}
+[hidden]{display:none!important}
+.material-symbols-rounded{font-family:'Material Symbols Rounded';font-variation-settings:'FILL' 1;line-height:1}
+body{background:#000;color:#fff;min-height:100vh;padding:18px;padding-bottom:40px}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.icon-btn{width:40px;height:40px;background:#1a1a1a;border:1px solid #222;border-radius:12px;display:grid;place-items:center;color:#fff;text-decoration:none;cursor:pointer}
+.progress{display:flex;gap:6px;margin:14px 0 18px}
+.bar{flex:1;height:4px;background:#1a1a1a;border-radius:100px}
+.bar.active{background:#fff}
+.card{background:#111;border:1px solid #1a1a1a;border-radius:24px;padding:18px;margin-bottom:14px}
+.label{font-size:10px;opacity:.5;letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.input-wrap{position:relative;margin-bottom:14px}
+.input-wrap .ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);opacity:.5}
+.input-wrap input, .input-wrap select{width:100%;background:#000;border:1px solid #222;border-radius:12px;padding:13px 12px 13px 38px;color:#fff;font-size:13px;font-weight:600;outline:none}
+.input-wrap input:focus, .input-wrap select:focus{border-color:#fff}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lang-opt{padding:14px;border-radius:16px;border:1px solid #222;background:#000;color:#fff;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;transition:.15s}
+.lang-opt.active{background:#fff;color:#000;border-color:#fff}
+.lang-opt small{font-size:9px;opacity:.6;font-weight:600}
+.btn{width:100%;padding:14px;border-radius:16px;border:none;font-weight:800;font-size:13px;display:flex;justify-content:center;align-items:center;gap:8px;cursor:pointer}
+.btn-w{background:#fff;color:#000}
+.btn-g{background:#1a1a1a;color:#fff;border:1px solid #222}
+.step{display:none}
+.step.active{display:block}
+</style>
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+</head>
+<body>
+
+<div class="header">
+  <a href="login.html" class="icon-btn"><span class="material-symbols-rounded">arrow_back</span></a>
+  <div><b style="font-size:16px">Create Account</b><br><small style="opacity:.5;font-size:11px">SA Exam Tracker • NSC study</small></div>
+</div>
+
+<div class="progress">
+  <div class="bar active" id="bar1"></div>
+  <div class="bar" id="bar2"></div>
+  <div class="bar" id="bar3"></div>
+</div>
+
+<!-- STEP 1 -->
+<div class="step active" id="step1">
+  <div class="card">
+    <div class="label"><span class="material-symbols-rounded" style="font-size:14px">person</span> Personal Info</div>
+    
+    <div class="input-wrap">
+      <span class="material-symbols-rounded ic">badge</span>
+      <input id="fullname" placeholder="Full Name e.g. Thando M." />
+    </div>
+
+    <div class="input-wrap">
+      <span class="material-symbols-rounded ic">account_circle</span>
+      <select id="accountType" aria-label="Account type">
+        <option value="learner">Learner account</option>
+        <option value="teacher">Teacher account</option>
+        <option value="tutor">Tutor account</option>
+      </select>
+    </div>
+    
+    <div class="grid2">
+      <div class="input-wrap">
+        <span class="material-symbols-rounded ic">school</span>
+        <select id="grade">
+          <option value="">Grade</option>
+          <option value="12" selected>Grade 12</option>
+          <option value="11">Grade 11</option>
+          <option value="10">Grade 10</option>
+        </select>
+      </div>
+      <div class="input-wrap">
+        <span class="material-symbols-rounded ic">location_on</span>
+        <select id="province">
+          <option value="">Province</option>
+          <option value="gauteng" selected>Gauteng</option>
+          <option value="kzn">KZN</option>
+          <option value="westerncape">Western Cape</option>
+          <option value="easterncape">Eastern Cape</option>
+          <option value="limpopo">Limpopo</option>
+          <option value="mpumalanga">Mpumalanga</option>
+          <option value="northwest">North West</option>
+          <option value="freestate">Free State</option>
+          <option value="northerncape">Northern Cape</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="input-wrap">
+      <span class="material-symbols-rounded ic">mail</span>
+      <input id="email" type="email" placeholder="Email address" />
+    </div>
+
+    <div id="schoolFields">
+      <div class="input-wrap">
+        <span class="material-symbols-rounded ic">domain</span>
+        <input id="schoolName" placeholder="School name (optional for learners)" autocomplete="organization" />
+      </div>
+      <div class="input-wrap" id="classField">
+        <span class="material-symbols-rounded ic">meeting_room</span>
+        <input id="className" placeholder="Class name (optional)" />
+      </div>
+    </div>
+
+    <div id="teacherFields" hidden>
+      <div class="input-wrap">
+        <span class="material-symbols-rounded ic">menu_book</span>
+        <input id="teacherSubjects" placeholder="Subjects you teach (comma-separated)" />
+      </div>
+      <div class="input-wrap">
+        <span class="material-symbols-rounded ic">school</span>
+        <input id="teacherGrades" placeholder="Grades (e.g. 10, 11, 12)" />
+      </div>
+      <div class="input-wrap">
+        <span class="material-symbols-rounded ic">groups</span>
+        <input id="teacherClasses" placeholder="Class names (comma-separated)" />
+      </div>
+      <small style="display:block;color:#aaa;font-size:11px;line-height:1.5;margin:-5px 0 12px">Teacher accounts stay restricted until a school administrator approves the application and assignments.</small>
+    </div>
+
+    <small id="tutorNote" hidden style="display:block;color:#aaa;font-size:11px;line-height:1.5;margin:-2px 0 12px">Tutor access to learner progress is available only after the learner approves your link request.</small>
+
+    <div class="input-wrap">
+      <span class="material-symbols-rounded ic">confirmation_number</span>
+      <input id="studentNumber" type="text" maxlength="40" placeholder="Student number (optional)" autocomplete="off" />
+    </div>
+
+    <div class="input-wrap">
+      <span class="material-symbols-rounded ic">lock</span>
+      <input id="password" type="password" placeholder="Create password (8+ characters)" minlength="8" autocomplete="new-password" />
+    </div>
+    <small style="display:block;color:#aaa;font-size:11px;line-height:1.5;margin-top:-5px">Your email is verified by a confirmation link. ID verification is not required. A student number is optional and does not provide exam results by itself.</small>
+  </div>
+
+  <button class="btn btn-w" onclick="nextStep(2)"><span class="material-symbols-rounded">arrow_forward</span> Continue</button>
+  <div style="text-align:center;margin-top:12px;opacity:.5;font-size:11px"><span class="material-symbols-rounded" style="font-size:12px">verified_user</span> Your data is secure & encrypted</div>
+</div>
+
+<!-- STEP 2: LANGUAGE -->
+<div class="step" id="step2">
+  <div class="card">
+    <div class="label"><span class="material-symbols-rounded" style="font-size:14px">language</span> Step 2 of 3 • Subject Language</div>
+    <h2 style="font-size:18px;margin:6px 0">In which language do you do Maths?</h2>
+    <small style="opacity:.6;line-height:1.4">We will only show you papers in this language. You can change it later in Profile.</small>
+
+    <div class="grid2" style="margin-top:16px">
+      <button class="lang-opt" id="opt-en" onclick="selectLang('en')">
+        <span class="material-symbols-rounded" style="font-size:28px">description</span>
+        English
+        <small>Maths P1 / P2</small>
+      </button>
+      <button class="lang-opt" id="opt-af" onclick="selectLang('af')">
+        <span class="material-symbols-rounded" style="font-size:28px">description</span>
+        Afrikaans
+        <small>Wiskunde V1 / V2</small>
+      </button>
+    </div>
+
+    <button class="lang-opt" id="opt-both" onclick="selectLang('both')" style="width:100%;margin-top:10px;flex-direction:row;justify-content:center;padding:12px">
+      <span class="material-symbols-rounded">translate</span> I do both / Ek doen beide <small style="margin-left:6px">(Eng + Afr)</small>
+    </button>
+
+    <div style="background:#000;border:1px solid #222;border-radius:12px;padding:10px 12px;display:flex;gap:8px;align-items:center;margin-top:14px">
+      <span class="material-symbols-rounded" style="opacity:.6">info</span>
+      <small style="opacity:.6;font-size:11px">Example: If you choose Afrikaans, you will see "Wiskunde V1" not "Maths P1" in Papers</small>
+    </div>
+  </div>
+
+  <div class="grid2">
+    <button class="btn btn-g" onclick="nextStep(1)"><span class="material-symbols-rounded">arrow_back</span> Back</button>
+    <button class="btn btn-w" onclick="nextStep(3)"><span class="material-symbols-rounded">arrow_forward</span> Continue</button>
+  </div>
+</div>
+
+<!-- STEP 3: CONFIRM -->
+<div class="step" id="step3">
+  <div class="card" style="text-align:center">
+    <div style="width:64px;height:64px;background:#fff;color:#000;border-radius:100px;display:grid;place-items:center;margin:0 auto 12px"><span class="material-symbols-rounded" style="font-size:32px">check_circle</span></div>
+    <h2>Ready to start?</h2>
+    <small style="opacity:.6" id="summaryText">Grade 12 • Gauteng • English</small>
+
+    <div style="text-align:left;margin-top:16px;display:grid;gap:8px">
+      <div style="background:#000;border:1px solid #222;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><span class="material-symbols-rounded">person</span><small id="s-name">Thando M.</small></div><span class="material-symbols-rounded" style="opacity:.4;font-size:16px">edit</span></div>
+      <div style="background:#000;border:1px solid #222;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><span class="material-symbols-rounded">language</span><small id="s-lang">Maths: English</small></div><span class="material-symbols-rounded" style="opacity:.4;font-size:16px">edit</span></div>
+      <div style="background:#000;border:1px solid #222;border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center"><div style="display:flex;gap:8px;align-items:center"><span class="material-symbols-rounded">school</span><small id="s-grade">Grade 12 • Gauteng</small></div><span class="material-symbols-rounded" style="opacity:.4;font-size:16px">edit</span></div>
+    </div>
+  </div>
+
+  <div id="signupMessage" role="status" style="display:none;margin:0 0 12px;padding:12px;border:1px solid #333;border-radius:12px;font-size:12px;line-height:1.5"></div>
+  <button class="btn btn-w" id="signupButton" onclick="finishSignup()"><span class="material-symbols-rounded">rocket_launch</span> Create Account</button>
+  <button class="btn btn-g" style="margin-top:8px" onclick="nextStep(2)"><span class="material-symbols-rounded">arrow_back</span> Back</button>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="app-supabase.js"></script>
+<script>
+let userLang = localStorage.getItem('maths_lang') || 'en';
+selectLang(userLang);
+document.getElementById('accountType').addEventListener('change', updateAccountFields);
+updateAccountFields();
+
+function listInput(id, pattern = /[,;]/) {
+  return document.getElementById(id).value.split(pattern).map(value => value.trim()).filter(Boolean);
+}
+
+function updateAccountFields() {
+  const accountType = document.getElementById('accountType').value;
+  const isTeacher = accountType === 'teacher';
+  document.getElementById('teacherFields').hidden = !isTeacher;
+  document.getElementById('tutorNote').hidden = accountType !== 'tutor';
+  document.getElementById('schoolFields').hidden = accountType === 'tutor';
+  document.getElementById('classField').hidden = isTeacher;
+  document.getElementById('studentNumber').closest('.input-wrap').hidden = accountType !== 'learner';
+  document.getElementById('schoolName').required = isTeacher;
+}
+
+function selectLang(l){
+  userLang = l;
+  localStorage.setItem('maths_lang', l);
+  document.querySelectorAll('.lang-opt').forEach(b=>b.classList.remove('active'));
+  document.getElementById('opt-'+l).classList.add('active');
+}
+
+function nextStep(n){
+  // validation
+  if(n===2){
+    if(!document.getElementById('fullname').value.trim() || !document.getElementById('email').value.trim()){
+      alert('Please fill name & email');
+      return;
+    }
+    if(document.getElementById('password').value.length<8){
+      alert('Choose a password with at least 8 characters.');
+      return;
+    }
+    if(document.getElementById('accountType').value==='teacher' &&
+      (!document.getElementById('schoolName').value.trim() ||
+       !listInput('teacherSubjects').length ||
+       !listInput('teacherGrades').length ||
+       !listInput('teacherGrades').every(grade=>['10','11','12'].includes(grade)) ||
+       !listInput('teacherClasses').length)){
+      alert('Teacher applications need a school, at least one subject, valid grades (10–12), and at least one class.');
+      return;
+    }
+  }
+  if(n===3){
+    const name = document.getElementById('fullname').value || 'Thando M.';
+    const grade = document.getElementById('grade').value || '12';
+    const prov = document.getElementById('province').value || 'gauteng';
+    document.getElementById('s-name').innerText = name;
+    document.getElementById('s-grade').innerText = `Grade ${grade} • ${prov.toUpperCase()}`;
+    document.getElementById('s-lang').innerText = userLang==='en'?'Maths: English' : userLang==='af'?'Wiskunde: Afrikaans' : 'Both: Eng + Afr';
+    const accountType=document.getElementById('accountType').value;
+    const accountLabel=accountType==='teacher'?'Teacher application':accountType==='tutor'?'Tutor':'Learner';
+    document.getElementById('summaryText').innerText = `${accountLabel} • Grade ${grade} • ${prov.toUpperCase()} • ${userLang.toUpperCase()}`;
+    document.getElementById('s-grade').innerText = `${accountLabel} • Grade ${grade} • ${prov.toUpperCase()}`;
+  }
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step'+n).classList.add('active');
+  document.querySelectorAll('.bar').forEach((b,i)=>b.classList.toggle('active', i < n));
+  window.scrollTo(0,0);
+}
+
+async function finishSignup(){
+  const button=document.getElementById('signupButton')
+  const message=document.getElementById('signupMessage')
+  button.disabled=true
+  message.style.display='none'
+  const accountType=document.getElementById('accountType').value;
+  const payload = {
+    name: document.getElementById('fullname').value,
+    email: document.getElementById('email').value,
+    grade: document.getElementById('grade').value,
+    province: document.getElementById('province').value,
+    maths_language: userLang, // en / af / both
+    student_number: document.getElementById('studentNumber').value.trim()||null,
+    role: accountType,
+    points: 0
+  };
+  try{
+    const client=window.SAExamSupabase.getClient()
+    const {data,error}=await client.auth.signUp({
+      email:payload.email.trim(),
+      password:document.getElementById('password').value,
+      options:{
+        emailRedirectTo:`${location.origin}/login.html`,
+        data:{
+          full_name:payload.name.trim(),
+          grade:payload.grade,
+          province:payload.province,
+          maths_language:payload.maths_language,
+          student_number:payload.student_number,
+          requested_role:accountType,
+          school_name:document.getElementById('schoolName').value.trim(),
+          class_name:document.getElementById('className').value.trim(),
+          subjects:listInput('teacherSubjects'),
+          grades:listInput('teacherGrades'),
+          classes:listInput('teacherClasses')
+        }
+      }
+    })
+    if(error)throw error
+    const localProfile={...payload}
+    delete localProfile.student_number
+    localStorage.setItem('user_profile',JSON.stringify(localProfile))
+    localStorage.setItem('province',payload.province)
+    if(data.session){
+      message.textContent=accountType==='teacher'
+        ?'Account created. Confirm your email; your teaching access remains pending school-admin approval.'
+        :accountType==='tutor'
+          ?'Account created. Confirm your email. Learners must approve a link before you can view their progress.'
+          :'Account created. Your email is confirmed and you can sign in.'
+    }else{
+        const emailMessage='Check your email for a confirmation link before signing in. If it does not arrive, check your spam folder. ';
+        message.textContent=emailMessage+(accountType==='teacher'
+          ?'Your teaching access also requires school-admin approval.'
+          :accountType==='tutor'?'Learners must approve a link before you can view their progress.':'');
+    }
+    message.style.display='block'
+    button.textContent='Go to sign in'
+    button.onclick=()=>location.href='login.html'
+  }catch(error){
+    message.textContent=error.message||'Could not create your account. Please try again.'
+    message.style.display='block'
+    button.disabled=false
+  }
+}
+</script>
+
+</body>
+</html>

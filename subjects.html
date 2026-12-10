@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subjects | S.A Exam Tracker</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#f4f4f4;font:14px/1.5 Inter,system-ui,sans-serif;padding:18px 14px 96px}
+.shell{max-width:980px;margin:auto}
+a{color:inherit}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.icon-btn{width:42px;height:42px;border:1px solid #303030;border-radius:8px;background:#1a1a1a;display:grid;place-items:center;text-decoration:none}
+h1{font-size:24px;margin:0}
+.sub{font-size:12px;color:#a3a3a3}
+.filters{display:grid;grid-template-columns:2fr 1fr;gap:8px;margin:12px 0}
+input,select{min-width:0;width:100%;background:#080808;border:1px solid #383838;border-radius:6px;color:#f4f4f4;padding:10px;font:inherit;font-size:12px}
+.category{margin:20px 0}
+.category h2{border-bottom:1px solid #303030;padding-bottom:7px;margin:0 0 8px;font-size:13px;text-transform:uppercase}
+.subject-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.subject{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;padding:11px 12px;border:1px solid #303030;background:#111;border-radius:7px;text-decoration:none;min-width:0}
+.subject b{font-size:12px;overflow-wrap:anywhere}
+.subject small{display:block;color:#a3a3a3;font-size:10px;margin-top:3px}
+.subject .material-symbols-rounded{font-size:18px}
+.notice{padding:12px;border:1px solid #333;border-radius:7px;color:#aaa;font-size:11px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#101010;border-top:1px solid #303030;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 14px;z-index:20}
+.nav-item{text-decoration:none;color:#858585;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-item.active{color:#fff}
+@media(max-width:600px){.subject-list{grid-template-columns:1fr}.filters{grid-template-columns:1fr}.category{margin:16px 0}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="header"><a class="icon-btn" href="home.html" aria-label="Back to home"><span class="material-symbols-rounded">arrow_back</span></a><div><h1>Subjects</h1><span class="sub">CAPS FET • Grades 10–12</span></div></header>
+  <p class="notice">Subject offerings can vary by school and assessment body. Browse your local papers first; when none are available, use the Department of Basic Education exam portal.</p>
+  <div class="filters"><input id="search" type="search" placeholder="Search subjects" aria-label="Search subjects"><select id="gradeFilter" aria-label="Filter by grade"><option value="">Grades 10–12</option><option value="10">Grade 10</option><option value="11">Grade 11</option><option value="12">Grade 12</option></select></div>
+  <div id="catalogue" aria-live="polite"></div>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="home.html" class="nav-item"><span class="material-symbols-rounded">home</span>HOME</a>
+  <a href="practice.html" class="nav-item"><span class="material-symbols-rounded">edit_note</span>STUDY</a>
+  <a href="leaderboard.html" class="nav-item"><span class="material-symbols-rounded">monitoring</span>ANALYTICS</a>
+  <a href="profile.html" class="nav-item"><span class="material-symbols-rounded">person</span>PROFILE</a>
+</nav>
+<script src="data/subjects.js"></script>
+<script>
+const dbeUrl='https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations/tabid/338/Default.aspx'
+let catalogue=window.SA_EXAM_SUBJECTS||[]
+async function loadSubjects(){
+  if(location.protocol==='file:')return
+  try{const response=await fetch('/api/subjects');if(response.ok){const data=await response.json();if(Array.isArray(data.subjects))catalogue=data.subjects}}catch{}
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function render(){
+  const query=document.getElementById('search').value.trim().toLowerCase()
+  const grade=document.getElementById('gradeFilter').value
+  const filtered=catalogue.filter(subject=>(!grade||subject.grades.includes(Number(grade)))&&(!query||`${subject.name} ${subject.category} ${subject.keywords.join(' ')}`.toLowerCase().includes(query)))
+  const groups=[...new Set(filtered.map(subject=>subject.category))]
+  document.getElementById('catalogue').innerHTML=groups.length?groups.map(category=>`<section class="category"><h2>${escapeHTML(category)}</h2><div class="subject-list">${filtered.filter(subject=>subject.category===category).map(subject=>`<a class="subject" href="past-papers.html?subject=${encodeURIComponent(subject.name)}"><span><b>${escapeHTML(subject.name)}</b><small>Grades ${subject.grades.join(', ')}</small></span><span class="material-symbols-rounded">chevron_right</span></a>`).join('')}</div></section>`).join(''):`<p class="notice">No subject matches that search. Check the <a href="${dbeUrl}" target="_blank" rel="noopener">official DBE curriculum</a> for current offerings.</p>`
+}
+document.getElementById('search').addEventListener('input',render)
+document.getElementById('gradeFilter').addEventListener('change',render)
+loadSubjects().finally(render)
+</script>
+</body>
+</html>

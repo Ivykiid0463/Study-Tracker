@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Past Papers | SA Exam Tracker</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+.material-symbols-rounded{font-family:'Material Symbols Rounded';font-variation-settings:'FILL' 1;line-height:1}
+body{margin:0;background:#080a09;color:#f5f5f2;font:15px/1.5 Inter,system-ui,sans-serif;padding:22px 18px 100px}
+a{color:inherit}
+.shell{max-width:900px;margin:auto}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.icon-btn{width:42px;height:42px;border:1px solid #2b302d;border-radius:8px;background:#131715;display:grid;place-items:center;color:#fff;text-decoration:none}
+.eyebrow{font-size:11px;color:#aaa;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:27px;line-height:1.15;margin:4px 0}
+.intro{max-width:620px;color:#aeb5af;font-size:13px;margin:6px 0 22px}
+.index-box{border:1px solid #303832;background:#111613;border-radius:8px;padding:13px;margin-bottom:14px}
+.index-box label{display:block;font-size:12px;font-weight:700;margin-bottom:5px}
+.index-box small{display:block;color:#aeb5af;font-size:11px;margin-top:6px}
+.filters{display:grid;grid-template-columns:2fr repeat(6,minmax(110px,1fr));gap:8px;margin-bottom:16px}
+input,select{min-width:0;width:100%;background:#111613;border:1px solid #303832;border-radius:7px;color:#f5f5f2;padding:11px 12px;font:inherit;font-size:13px}
+.summary{font-size:12px;color:#aeb5af;margin:10px 0}
+.paper-list{display:grid;gap:8px}
+.paper{background:#111613;border:1px solid #292f2b;border-radius:8px;padding:14px;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.paper h2{font-size:14px;margin:0 0 4px}
+.meta{font-size:11px;color:#aeb5af;display:flex;flex-wrap:wrap;gap:6px 12px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+.action{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #38433b;border-radius:6px;padding:8px 10px;text-decoration:none;font-size:11px;font-weight:700;white-space:nowrap}
+.action.primary{background:#fff;color:#000;border-color:#fff}
+.empty{padding:24px;border:1px dashed #38433b;border-radius:8px;color:#aeb5af;text-align:center;font-size:13px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0e120f;border-top:1px solid #29302b;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 14px;z-index:20}
+.nav-item{text-decoration:none;color:#79817b;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-item.active{color:#fff}
+@media(max-width:900px){.filters{grid-template-columns:repeat(3,minmax(0,1fr))}.filters input{grid-column:1/-1}}
+@media(max-width:680px){body{padding:16px 12px 94px}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}.paper{grid-template-columns:1fr}.actions{justify-content:flex-start}.intro{font-size:12px}}
+</style>
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="header">
+    <a class="icon-btn" href="home.html" aria-label="Back to home"><span class="material-symbols-rounded">arrow_back</span></a>
+    <div><div class="eyebrow">NSC examination bank</div><h1>Past papers & memos</h1></div>
+  </header>
+  <p class="intro">Open supplied NSC question papers and marking guidelines. The sample list is ready now; choose your examination-bank folder to index its full PDF collection on this device.</p>
+  <section class="index-box"><label for="archiveFiles">Index your local paper folder</label><input id="archiveFiles" type="file" accept="application/pdf,.pdf" webkitdirectory multiple aria-label="Choose an examination bank folder"><small id="indexStatus" aria-live="polite">PDFs are read from your chosen folder in this browser; nothing is uploaded.</small></section>
+  <section class="filters" aria-label="Filter papers">
+    <input id="search" type="search" placeholder="Search subject, year or paper" aria-label="Search papers">
+    <select id="gradeFilter" aria-label="Grade"><option value="">All grades</option><option>11</option><option>12</option></select>
+    <select id="yearFilter" aria-label="Year"><option value="">All years</option><option>2026</option><option>2025</option><option>2018</option></select>
+    <select id="languageFilter" aria-label="Language"><option value="">All languages</option><option>English</option><option>Afrikaans</option><option>Bilingual</option></select>
+    <select id="subjectFilter" aria-label="Subject"><option value="">All subjects</option><option>Mathematics</option><option>Mathematical Literacy</option></select>
+    <select id="typeFilter" aria-label="Paper type"><option value="">All paper types</option><option>Question paper</option><option>Marking guideline</option><option>Errata</option></select>
+    <select id="sortFilter" aria-label="Sort papers"><option value="recent">Newest first</option><option value="oldest">Oldest first</option><option value="subject">Subject A–Z</option></select>
+  </section>
+  <p class="summary" id="resultCount" aria-live="polite"></p>
+  <section class="paper-list" id="paperList"></section>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="home.html" class="nav-item"><span class="material-symbols-rounded">home</span>HOME</a>
+  <a href="practice.html" class="nav-item"><span class="material-symbols-rounded">edit_note</span>STUDY</a>
+  <a href="leaderboard.html" class="nav-item"><span class="material-symbols-rounded">trophy</span>BOARD</a>
+  <a href="profile.html" class="nav-item"><span class="material-symbols-rounded">person</span>PROFILE</a>
+</nav>
+<script>
+const samplePapers=[
+  {grade:'12',year:'2026',subject:'Mathematics',paper:'Paper 1',language:'English',file:'Grade 12 NSC Examination Mathematics P1 (English) June 2026 Question Paper X05.pdf',memo:'Grade 12 NSC Examination Mathematics P1 (English and Afrikaans) June 2026 Possible Answers.pdf'},
+  {grade:'12',year:'2026',subject:'Mathematics',paper:'Paper 2',language:'Afrikaans',file:'Grade 12 NSC Examination Mathematics P2 (Afrikaans) June 2026 Question Paper X05.pdf',memo:'Grade 12 NSC Examination Mathematics P2 (English and Afrikaans) June 2026 Possible Answers.pdf'},
+  {grade:'12',year:'2026',subject:'Mathematics',paper:'Paper 2 errata',language:'English',file:'Grade 12 NSC Examination Mathematics P2 (English)  June 2026 Errata.pdf',type:'Errata'},
+  {grade:'12',year:'2026',subject:'Mathematical Literacy',paper:'Paper 2',language:'English',file:'Grade 12 NSC Examination Mathematics Literacy P2 (English) June 2026 Question Paper X05.pdf'},
+  {grade:'12',year:'2025',subject:'Mathematics',paper:'Paper 1',language:'English',file:'NCS EXAMINATION BANK/math gauteng/Grade 12 NSC Examination Mathematics P1 (English) June 2025 Question Paper.pdf',memo:'NCS EXAMINATION BANK/math gauteng/Grade 12 NSC Examination Mathematics P1 (English) June 2025 Possible Answers.pdf'},
+  {grade:'12',year:'2025',subject:'Mathematics',paper:'Paper 1',language:'Afrikaans',file:'NCS EXAMINATION BANK/math gauteng/Grade 12 NSC Examination Mathematics P1 (Afrikaans) June 2025 Question Paper.pdf',memo:'NCS EXAMINATION BANK/math gauteng/Grade 12 NSC Examination Mathematics P1 (Afrikaans) June 2025 Possible Answers.pdf'},
+  {grade:'12',year:'2025',subject:'Mathematics',paper:'Paper 2',language:'English',file:'NCS EXAMINATION BANK/math gauteng/Grade 12 NSC Examination Mathematics P2 (English) June 2025 Question Paper.pdf'},
+  {grade:'12',year:'2025',subject:'Mathematics',paper:'Paper 2',language:'Afrikaans',file:'NCS EXAMINATION BANK/math gauteng/Grade 12 NSC Examination Mathematics P2 (Afrikaans) June 2025 Question Paper.pdf'},
+  {grade:'11',year:'2018',subject:'Mathematics',paper:'Paper 1',language:'English',file:'NCS EXAMINATION BANK/GRADE 11/Mathematics P1 Grade 11 Nov 2018 Eng.pdf',memo:'NCS EXAMINATION BANK/GRADE 11/Mathematics P1 Grade 11 Nov 2018 Memo Eng & Afr.pdf'},
+  {grade:'11',year:'2018',subject:'Mathematics',paper:'Paper 2',language:'English',file:'NCS EXAMINATION BANK/GRADE 11/Mathematics P2 Grade 11 Nov 2018  Eng.pdf',memo:'NCS EXAMINATION BANK/GRADE 11/Mathematics P2 Grade 11 Nov 2018 Memo Eng & Afr.pdf'},
+  {grade:'11',year:'2018',subject:'Mathematics',paper:'Paper 1',language:'Afrikaans',file:'NCS EXAMINATION BANK/GRADE 11/Mathematics P1 Grade 11 Nov 2018 Afr.pdf',memo:'NCS EXAMINATION BANK/GRADE 11/Mathematics P1 Grade 11 Nov 2018 Memo Eng & Afr.pdf'},
+  {grade:'11',year:'2018',subject:'Mathematics',paper:'Paper 2',language:'Afrikaans',file:'NCS EXAMINATION BANK/GRADE 11/Mathematics P2 Grade 11 Nov 2018 Afr.pdf',memo:'NCS EXAMINATION BANK/GRADE 11/Mathematics P2 Grade 11 Nov 2018 Memo Eng & Afr.pdf'}
+]
+let papers=[...samplePapers]
+const fileUrl=path=>path.split('/').map(encodeURIComponent).join('/')
+const objectUrls=new WeakMap()
+function paperUrl(paper){
+  if(!paper.fileObject)return fileUrl(paper.file)
+  if(!objectUrls.has(paper.fileObject))objectUrls.set(paper.fileObject,URL.createObjectURL(paper.fileObject))
+  return objectUrls.get(paper.fileObject)
+}
+const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+function describeFile(file){
+  const name=file.webkitRelativePath||file.name
+  const grade=name.match(/grade\s*(10|11|12)/i)?.[1]||(/(?:^|\/)mathematics\/20\d{2}/i.test(name)?'12':'')
+  const year=name.match(/(?<!\d)(20\d{2})(?!\d)/)?.[1]||''
+  const paperNumber=name.match(/(?:paper\s*|\bP)([12])\b/i)?.[1]||''
+  const language=/english\s*(?:and|&)\s*afrikaans|afrikaans\s*(?:and|&)\s*english|\b(?:Afr|Eng)\s*&\s*(?:Afr|Eng)\b/i.test(name)?'Bilingual':/afrikaans|\bAfr\b/i.test(name)?'Afrikaans':/english|\bEng\b/i.test(name)?'English':'Not specified'
+  const type=/possible answers|memo|marking guideline|marking memorandum/i.test(name)?'Marking guideline':/answer\s*book/i.test(name)?'Answer book':/addendum/i.test(name)?'Addendum':/errata/i.test(name)?'Errata':'Question paper'
+  const subject=/mathematics\s*literacy/i.test(name)?'Mathematical Literacy':'Mathematics'
+  return {grade,year,subject,paper:paperNumber?`Paper ${paperNumber}`:'',language,type,file:name,fileObject:file}
+}
+function refreshFilterOptions(select,values,label){
+  const previous=select.value
+  const options=[...new Set(values.filter(Boolean))].sort((a,b)=>a.localeCompare(b,undefined,{numeric:true}))
+  select.innerHTML=`<option value="">All ${label}</option>`+options.map(value=>`<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`).join('')
+  if(options.includes(previous))select.value=previous
+}
+function render(){
+  const query=document.getElementById('search').value.trim().toLowerCase()
+  const grade=document.getElementById('gradeFilter').value
+  const year=document.getElementById('yearFilter').value
+  const language=document.getElementById('languageFilter').value
+  const subject=document.getElementById('subjectFilter').value
+  const type=document.getElementById('typeFilter').value
+  const sort=document.getElementById('sortFilter').value
+  const filtered=papers.filter(p=>{
+    const text=`${p.grade} ${p.year} ${p.subject} ${p.paper} ${p.language} ${p.file} ${p.type||''}`.toLowerCase()
+    return (!query||text.includes(query))&&(!grade||p.grade===grade)&&(!year||p.year===year)&&(!language||p.language===language)&&(!subject||p.subject===subject)&&(!type||(p.type||'Question paper')===type)
+  })
+  filtered.sort((a,b)=>sort==='oldest'?a.year.localeCompare(b.year)||a.file.localeCompare(b.file):sort==='subject'?a.subject.localeCompare(b.subject)||b.year.localeCompare(a.year)||a.file.localeCompare(b.file):b.year.localeCompare(a.year)||a.subject.localeCompare(b.subject)||a.file.localeCompare(b.file))
+  document.getElementById('resultCount').textContent=`${filtered.length} ${filtered.length===1?'paper':'papers'} in this selection`
+  document.getElementById('paperList').innerHTML=filtered.length?filtered.map(p=>{
+    const type=p.type||'Question paper'
+    const practice=p.fileObject?`practice.html?grade=${p.grade}&subject=${encodeURIComponent(p.subject)}`:`practice.html?paper=${encodeURIComponent(p.file)}&grade=${p.grade}&subject=${encodeURIComponent(p.subject)}`
+    const paperHref=paperUrl(p)
+    return `<article class="paper"><div><h2>${p.grade?`Grade ${escapeHTML(p.grade)} `:''}${escapeHTML(p.subject)} ${escapeHTML(p.paper)}${p.year?` • ${escapeHTML(p.year)}`:''}</h2><div class="meta"><span>${escapeHTML(p.language)}</span><span>${escapeHTML(type)}</span>${p.memo?'<span>Marking guideline available</span>':''}</div></div><div class="actions">${type==='Question paper'?`<a class="action primary" href="${practice}"><span class="material-symbols-rounded">edit_note</span>Practise questions</a>`:''}<a class="action" href="${paperHref}" target="_blank" rel="noopener"><span class="material-symbols-rounded">picture_as_pdf</span>Open PDF</a>${p.memo?`<a class="action" href="${fileUrl(p.memo)}" target="_blank" rel="noopener"><span class="material-symbols-rounded">fact_check</span>Memo</a>`:''}</div></article>`
+  }).join(''):'<div class="empty">No supplied papers match those filters. Try another grade, year or language.</div>'
+}
+document.querySelectorAll('.filters input,.filters select').forEach(input=>input.addEventListener('input',render))
+document.getElementById('archiveFiles').addEventListener('change',event=>{
+  const files=[...event.target.files].filter(file=>file.name.toLowerCase().endsWith('.pdf'))
+  if(!files.length)return
+  papers=files.map(describeFile)
+  refreshFilterOptions(document.getElementById('gradeFilter'),papers.map(paper=>paper.grade),'grades')
+  refreshFilterOptions(document.getElementById('yearFilter'),papers.map(paper=>paper.year),'years')
+  refreshFilterOptions(document.getElementById('languageFilter'),papers.map(paper=>paper.language),'languages')
+  refreshFilterOptions(document.getElementById('subjectFilter'),papers.map(paper=>paper.subject),'subjects')
+  refreshFilterOptions(document.getElementById('typeFilter'),papers.map(paper=>paper.type||'Question paper'),'paper types')
+  document.getElementById('indexStatus').textContent=`Indexed ${files.length} PDFs from the selected folder. Files remain on this device.`
+  render()
+})
+render()
+</script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varsity Applications | SA Exam Tracker</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080808;color:#f4f4f4;font:14px/1.5 Inter,system-ui,sans-serif;padding:20px 16px 100px}
+.shell{max-width:980px;margin:auto}
+a{color:inherit}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.icon-btn{width:42px;height:42px;border:1px solid #303030;border-radius:8px;background:#1a1a1a;display:grid;place-items:center;text-decoration:none}
+h1{font-size:25px;margin:0}
+.sub{font-size:12px;color:#a3a3a3}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tool{border:1px solid #303030;background:#111;border-radius:8px;padding:15px;min-width:0}
+.tool h2{font-size:15px;margin:0 0 3px;display:flex;align-items:center;gap:7px}
+.tool p{font-size:11px;color:#a3a3a3;margin:0 0 12px;line-height:1.45}
+.row{display:flex;align-items:center;gap:8px}
+input,textarea{min-width:0;width:100%;background:#080808;border:1px solid #383838;border-radius:6px;color:#f4f4f4;padding:10px;font:inherit;font-size:12px}
+button{border:1px solid #444;border-radius:6px;background:#1a1a1a;color:#fff;padding:9px 11px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+button.primary{background:#fff;color:#000;border-color:#fff}
+button.danger{border-color:#666;color:#ddd}
+.stack{display:grid;gap:8px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.aps-row{display:grid;grid-template-columns:1fr 88px;gap:8px;margin-top:7px}
+.aps-total{font-size:30px;font-weight:800;margin:10px 0 2px}
+.aps-row{display:grid;grid-template-columns:1fr 88px;gap:8px;margin-top:7px}
+.aps-total{font-size:30px;font-weight:800;margin:10px 0 2px}
+.list{display:grid;gap:6px;margin-top:10px}
+.list-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px;background:#080808;border:1px solid #292929;border-radius:6px;font-size:11px}
+.list-item p{margin:0;color:#ddd}
+.small{font-size:10px;color:#a3a3a3}
+.status{font-size:11px;color:#a3a3a3;min-height:18px;margin-top:8px}
+textarea{min-height:260px;resize:vertical;line-height:1.55}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#101010;border-top:1px solid #303030;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 14px;z-index:20}
+.nav-item{text-decoration:none;color:#858585;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-item.active{color:#fff}
+@media(max-width:680px){body{padding:14px 12px 94px}.grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="header"><a class="icon-btn" href="home.html" aria-label="Back to home"><span class="material-symbols-rounded">arrow_back</span></a><div><h1>Varsity applications</h1><span class="sub">Plan applications, compare routes and prepare your own drafts</span></div></header>
+  <div class="grid">
+    <section class="tool" aria-labelledby="apsTitle">
+      <h2 id="apsTitle"><span class="material-symbols-rounded">calculate</span>APS estimate</h2>
+      <p>Enter up to six subject marks and Life Orientation. This common points-scale estimate is not institution-specific; check the programme's subject and APS rules.</p>
+      <div class="aps-row"><input value="Home Language" aria-label="Home Language" readonly><input data-aps-mark type="number" min="0" max="100" placeholder="%" aria-label="Home Language mark"></div>
+      <div class="aps-row"><input value="First Additional Language" aria-label="First Additional Language" readonly><input data-aps-mark type="number" min="0" max="100" placeholder="%" aria-label="First Additional Language mark"></div>
+      <div class="aps-row"><input value="Mathematics / Literacy" aria-label="Mathematics or Literacy" readonly><input data-aps-mark type="number" min="0" max="100" placeholder="%" aria-label="Mathematics or Literacy mark"></div>
+      <div class="aps-row"><input placeholder="Subject 4" aria-label="Subject 4"><input data-aps-mark type="number" min="0" max="100" placeholder="%" aria-label="Subject 4 mark"></div>
+      <div class="aps-row"><input placeholder="Subject 5" aria-label="Subject 5"><input data-aps-mark type="number" min="0" max="100" placeholder="%" aria-label="Subject 5 mark"></div>
+      <div class="aps-row"><input placeholder="Subject 6" aria-label="Subject 6"><input data-aps-mark type="number" min="0" max="100" placeholder="%" aria-label="Subject 6 mark"></div>
+      <div class="aps-row"><input value="Life Orientation (max 3)" aria-label="Life Orientation" readonly><input data-aps-mark data-life-orientation type="number" min="0" max="100" placeholder="%" aria-label="Life Orientation mark"></div>
+      <div class="aps-total" id="apsResult">APS --</div><div class="small" id="apsStatus">Enter marks for an estimate.</div>
+    </section>
+    <section class="tool" aria-labelledby="trackerTitle">
+      <h2 id="trackerTitle"><span class="material-symbols-rounded">school</span>University & bursary tracker</h2>
+      <p>Save your own application links and closing dates. This list is private to this browser; verify every deadline with the institution or funder.</p>
+      <form id="applicationForm" class="stack">
+        <div class="form-grid"><input id="applicationName" placeholder="University, bursary or programme" required maxlength="80"><input id="applicationDate" type="date" aria-label="Closing date"></div>
+        <div class="row"><input id="applicationUrl" type="url" placeholder="https://application.example" aria-label="Application link"><button class="primary" type="submit">Save</button></div>
+      </form>
+      <div class="list" id="applicationList"></div>
+    </section>
+    <section class="tool" aria-labelledby="careerTitle">
+      <h2 id="careerTitle"><span class="material-symbols-rounded">work</span>Career ideas</h2>
+      <p>Explore starting points from subjects you enjoy. This is general guidance, not an aptitude test.</p>
+      <div class="row"><select id="careerInterest" aria-label="Subject you enjoy" style="min-width:0;flex:1;background:#080808;border:1px solid #383838;border-radius:6px;color:#f4f4f4;padding:10px;font:inherit;font-size:12px"><option value="maths">Mathematics</option><option value="science">Physical Sciences</option><option value="life">Life Sciences</option><option value="business">Accounting or Business Studies</option><option value="languages">Languages</option><option value="geography">Geography</option></select><button id="careerMatch" class="primary" type="button">Show ideas</button></div>
+      <div class="status" id="careerResult" aria-live="polite"></div>
+    </section>
+    <section class="tool" aria-labelledby="letterTitle">
+      <h2 id="letterTitle"><span class="material-symbols-rounded">draft</span>Application letter draft</h2>
+      <p>Generate an editable starter letter. Add real details and check the institution's own instructions.</p>
+      <div class="stack"><input id="letterInstitution" placeholder="University or college" maxlength="100"><input id="letterProgramme" placeholder="Programme you are applying for" maxlength="100"><button id="makeLetter" class="primary" type="button">Create draft</button><textarea id="letterDraft" placeholder="Your letter draft will appear here" aria-label="Application letter draft"></textarea><button id="downloadLetter" type="button"><span class="material-symbols-rounded">download</span>Download draft</button></div>
+    </section>
+    <section class="tool" aria-labelledby="documentsTitle">
+      <h2 id="documentsTitle"><span class="material-symbols-rounded">folder_shared</span>Application checklist</h2>
+      <p>Use this local checklist to prepare common supporting documents. Confirm the exact requirements with each institution.</p>
+      <div class="stack" id="checklist"></div>
+      <div class="small" style="margin-top:8px">This page does not submit applications or store documents.</div>
+    </section>
+  </div>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="home.html" class="nav-item"><span class="material-symbols-rounded">home</span>HOME</a>
+  <a href="practice.html" class="nav-item"><span class="material-symbols-rounded">edit_note</span>STUDY</a>
+  <a href="leaderboard.html" class="nav-item"><span class="material-symbols-rounded">trophy</span>BOARD</a>
+  <a href="profile.html" class="nav-item"><span class="material-symbols-rounded">person</span>PROFILE</a>
+</nav>
+<script>
+const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}}
+const write=(key,value)=>localStorage.setItem(key,JSON.stringify(value))
+const applicationKey='sa_exam_applications'
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function renderApplications(){
+  const items=read(applicationKey,[])
+  document.getElementById('applicationList').innerHTML=items.length?items.map(item=>`<div class="list-item"><span><b>${escapeHTML(item.name)}</b><br><span class="small">${item.date?`Closing ${escapeHTML(item.date)}`:'No closing date set'}</span>${item.url?`<br><a href="${escapeHTML(item.url)}" target="_blank" rel="noopener">Open application</a>`:''}</span><button class="danger" data-remove-application="${escapeHTML(item.id)}" aria-label="Remove ${escapeHTML(item.name)}"><span class="material-symbols-rounded">delete</span></button></div>`).join(''):'<div class="small">No applications saved yet.</div>'
+  document.querySelectorAll('[data-remove-application]').forEach(button=>button.addEventListener('click',()=>{write(applicationKey,read(applicationKey,[]).filter(item=>item.id!==button.dataset.removeApplication));renderApplications()}))
+}
+document.getElementById('applicationForm').addEventListener('submit',event=>{
+  event.preventDefault()
+  const url=document.getElementById('applicationUrl').value.trim()
+  if(url&&!/^https:\/\//i.test(url)){document.getElementById('applicationUrl').setCustomValidity('Use a secure https:// link');document.getElementById('applicationUrl').reportValidity();return}
+  document.getElementById('applicationUrl').setCustomValidity('')
+  const items=read(applicationKey,[])
+  items.push({id:`a-${Date.now()}`,name:document.getElementById('applicationName').value.trim(),date:document.getElementById('applicationDate').value,url})
+  write(applicationKey,items);event.target.reset();renderApplications()
+})
+renderApplications()
+const apsMarks=[...document.querySelectorAll('[data-aps-mark]')]
+const savedAps=(()=>{try{return JSON.parse(localStorage.getItem('sa_exam_aps_marks')||'[]')}catch{return []}})()
+apsMarks.forEach((input,index)=>{input.value=savedAps[index]??'';input.addEventListener('input',()=>{localStorage.setItem('sa_exam_aps_marks',JSON.stringify(apsMarks.map(mark=>mark.value)));calculateAPS()})})
+function calculateAPS(){
+  let score=0,entered=0
+  apsMarks.forEach(input=>{
+    if(input.value==='')return
+    const mark=Number(input.value)
+    if(!Number.isFinite(mark)||mark<0||mark>100)return
+    entered++
+    const points=mark>=80?7:mark>=70?6:mark>=60?5:mark>=50?4:mark>=40?3:mark>=30?2:1
+    score+=input.hasAttribute('data-life-orientation')?Math.min(points,3):points
+  })
+  document.getElementById('apsResult').textContent=entered?`APS ${score}`:'APS --'
+  document.getElementById('apsStatus').textContent=entered?`${entered} of 7 marks entered. Saved on this device; confirm the institution's calculation.`:'Enter marks for an estimate.'
+}
+calculateAPS()
+const careerSuggestions={
+  maths:'Explore actuarial science, data analytics, engineering, economics or computer science. Check the mathematics level required by each programme.',
+  science:'Explore engineering, environmental science, laboratory sciences, renewable energy or health-related degrees. Compare subject prerequisites.',
+  life:'Explore healthcare, biotechnology, conservation, agriculture, psychology or life-science research. Professional routes may need additional selection steps.',
+  business:'Explore accounting, finance, entrepreneurship, supply chain, marketing or business management. Compare accounting and mathematics prerequisites.',
+  languages:'Explore teaching, law, journalism, communications, translation or public service. Strong reading and writing are useful across many fields.',
+  geography:'Explore urban planning, GIS, environmental management, climate science, surveying or tourism. Check programme maths and science requirements.'
+}
+document.getElementById('careerMatch').addEventListener('click',()=>{document.getElementById('careerResult').textContent=careerSuggestions[document.getElementById('careerInterest').value]})
+const learner=read('user_profile',{})
+document.getElementById('makeLetter').addEventListener('click',()=>{
+  const institution=document.getElementById('letterInstitution').value.trim()||'[University or college]'
+  const programme=document.getElementById('letterProgramme').value.trim()||'[Programme name]'
+  const name=learner.name||'[Learner name]'
+  document.getElementById('letterDraft').value=`Dear Admissions Office,\n\nI am writing to apply for ${programme} at ${institution}. I am a ${learner.grade?`Grade ${learner.grade} `:''}learner in South Africa and would welcome the opportunity to continue my studies in this field.\n\nI am interested in this programme because [add your reasons, relevant subjects and experience]. My application documents are [list the documents you are attaching].\n\nPlease let me know if any further information is required. Thank you for considering my application.\n\nKind regards,\n${name}\n${learner.email||'[Email address]'}`
+})
+document.getElementById('downloadLetter').addEventListener('click',()=>{
+  const text=document.getElementById('letterDraft').value.trim()
+  if(!text){document.getElementById('letterDraft').focus();return}
+  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+  const link=document.createElement('a');link.href=url;link.download='varsity-application-letter.txt';link.click();URL.revokeObjectURL(url)
+})
+const checklistItems=['Certified identity document','Latest school results or statement of results','Proof of application submission','Proof of residence, if requested','Funding documents requested by the funder']
+const checklist=document.getElementById('checklist')
+checklist.innerHTML=checklistItems.map((item,index)=>`<label class="row small"><input type="checkbox" data-check="${index}">${item}</label>`).join('')
+checklist.querySelectorAll('[data-check]').forEach(input=>{
+  input.checked=read('sa_exam_application_checks',[]).includes(input.dataset.check)
+  input.addEventListener('change',()=>{
+    const checked=[...checklist.querySelectorAll('[data-check]:checked')].map(control=>control.dataset.check)
+    write('sa_exam_application_checks',checked)
+  })
+})
+</script>
+</body>
+</html>

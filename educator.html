@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Educator workspace | SA Exam Tracker</title>
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+<style>
+body{padding:18px 14px 90px;background:var(--bg,#000);color:var(--text,#fff)}
+main{max-width:980px;margin:auto}.header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.card,.record{background:var(--surface,#111);border:1px solid var(--border,#303030);border-radius:16px;padding:16px;margin:12px 0}
+.muted{color:var(--muted,#aaa);font-size:12px;line-height:1.55}.status{min-height:20px;margin-top:8px;font-size:12px;color:#ccc}
+input,select,button{font:inherit}input,select{background:var(--bg,#000);color:var(--text,#fff);border:1px solid var(--border,#333);border-radius:9px;padding:10px;max-width:100%}
+.button{background:var(--surface,#171717);color:var(--text,#fff);border:1px solid var(--border,#444);border-radius:9px;padding:10px 12px;font-weight:700;cursor:pointer}
+.primary{background:var(--text,#fff);color:var(--bg,#000)}.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+.scroll{overflow:auto}table{border-collapse:collapse;width:100%;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--border,#333);vertical-align:top}
+.record h3{font-size:14px;margin-bottom:7px}.record p{font-size:12px;line-height:1.5;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.private{font-size:11px;color:#aaa}.section{margin-top:22px}
+</style>
+</head>
+<body>
+<main>
+  <header class="header"><a class="button" href="home.html">← Home</a><div><div class="muted">STAFF AND LEARNER SUPPORT</div><h1>Educator workspace</h1></div></header>
+  <p class="muted">Teacher access is limited to approved school assignments. Tutors can view learner records only after the learner approves a link. School-wide summaries show percentages; detailed answers are restricted to assigned classes and subjects.</p>
+  <div id="workspaceStatus" class="status" role="status" aria-live="polite"></div>
+  <section id="staffSection" class="section" hidden>
+    <h2>School applications</h2><div id="applicationQueue"></div>
+    <h2 style="margin-top:18px">Learner school requests</h2><div id="joinQueue"></div>
+  </section>
+  <section id="teacherSection" class="section" hidden>
+    <h2>School-wide progress</h2>
+    <div id="schoolSummary"></div>
+    <h2 style="margin-top:20px">Assigned learner mistake bank</h2>
+    <p class="muted">Detailed answers and working are limited by your approved class and subject assignments.</p>
+    <select id="teacherLearnerSelect" aria-label="Assigned learner and subject"><option value="">Loading assigned learners…</option></select>
+    <div id="teacherRecords"></div>
+  </section>
+  <section id="tutorSection" class="section" hidden>
+    <h2>Connect with a learner</h2>
+    <div class="card">
+      <p class="muted">Enter the other person's account email to send a request. The app does not confirm whether that email has an account. No learner information is shared until the learner approves.</p>
+      <div class="row"><input id="linkEmail" type="email" placeholder="Learner or tutor email" autocomplete="email"><button class="button primary" id="sendLink" type="button">Send link request</button></div>
+    </div>
+    <h2>Link requests and learners</h2><div id="tutorLinks"></div>
+    <div id="tutorRecords"></div>
+  </section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="app-supabase.js"></script>
+<script>
+const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+let client
+let currentUser
+let schoolRecords=[]
+let summaryByLearner=new Map()
+let teacherOptions=[]
+let currentRole='learner'
+function showStatus(message,error=false){
+  const element=document.getElementById('workspaceStatus')
+  element.textContent=message
+  element.style.color=error?'#ff8b8b':''
+}
+async function loadTeacherWorkspace(){
+  const {data:memberships,error:membershipError}=await client.from('school_memberships')
+    .select('school_id,schools(name)').eq('user_id',currentUser.id).eq('member_role','teacher').eq('status','active')
+  if(membershipError)throw membershipError
+  if(!memberships.length){
+    showStatus('No approved school assignment was found. Your teacher application may still be under review.')
+    return
+  }
+  schoolRecords=memberships
+  const summaryParts=[]
+  for(const membership of memberships){
+    const {data,error}=await client.rpc('school_progress_summary',{p_school_id:membership.school_id})
+    if(error)throw error
+    summaryParts.push({school:membership.schools.name,rows:data||[]})
+  }
+  summaryByLearner=new Map()
+  document.getElementById('schoolSummary').innerHTML=summaryParts.map(({school,rows})=>{
+    rows.forEach(row=>summaryByLearner.set(row.learner_id,row))
+    const content=rows.length?`<div class="scroll"><table><thead><tr><th>Learner</th><th>Grade</th><th>Subject</th><th>Practice</th><th>Accuracy</th><th>Mistakes</th><th>Needs help</th></tr></thead><tbody>${rows.map(row=>`<tr><td>${escapeHTML(row.learner_name||'Learner')}</td><td>${escapeHTML(row.grade||'—')}</td><td>${escapeHTML(row.subject||'No questions yet')}</td><td>${row.progress_percent===null?'—':`${row.progress_percent}%`}</td><td>${row.accuracy_percent===null?'—':`${row.accuracy_percent}%`}</td><td>${row.flagged_questions}</td><td>${row.troublesome_questions}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No learner activity is available yet.</p>'
+    return `<article class="card"><h3>${escapeHTML(school)}</h3>${content}</article>`
+  }).join('')
+  const {data:assignments,error:assignmentError}=await client.from('teacher_assignments')
+    .select('class_id,subject,school_classes(class_name,grade)').eq('teacher_id',currentUser.id)
+  if(assignmentError)throw assignmentError
+  if(!assignments.length){document.getElementById('teacherLearnerSelect').innerHTML='<option value="">No detailed assignments</option>';return}
+  const classIds=[...new Set(assignments.map(item=>item.class_id))]
+  const {data:members,error:memberError}=await client.from('class_memberships')
+    .select('class_id,learner_id').in('class_id',classIds).eq('status','active')
+  if(memberError)throw memberError
+  teacherOptions=(members||[]).flatMap(member=>assignments.filter(item=>item.class_id===member.class_id).map(assignment=>({
+    learnerId:member.learner_id,subject:assignment.subject,grade:assignment.school_classes.grade,
+    className:assignment.school_classes.class_name
+  })))
+  const uniqueOptions=[...new Map(teacherOptions.map(item=>[`${item.learnerId}|${item.subject}`,item])).values()]
+  document.getElementById('teacherLearnerSelect').innerHTML=uniqueOptions.length
+    ?'<option value="">Select an assigned learner and subject</option>'+uniqueOptions.map(item=>{
+      const summary=summaryByLearner.get(item.learnerId)
+      const label=`${summary?.learner_name||'Learner'} • Grade ${item.grade} ${item.className} • ${item.subject}`
+      return `<option value="${escapeHTML(item.learnerId)}|${escapeHTML(item.subject)}">${escapeHTML(label)}</option>`
+    }).join('')
+    :'<option value="">No learners are active in your assigned classes</option>'
+  document.getElementById('teacherLearnerSelect').addEventListener('change',loadTeacherRecords)
+}
+async function loadTeacherRecords(){
+  const [learnerId,subject]=document.getElementById('teacherLearnerSelect').value.split('|')
+  const root=document.getElementById('teacherRecords')
+  if(!learnerId||!subject){root.innerHTML='';return}
+  try{
+    const {data,error}=await client.from('learner_questions')
+      .select('grade,subject,topic,question_text,answer,working,expected_answer,memo_text,is_correct,mistake,troublesome,updated_at')
+      .eq('user_id',learnerId).eq('subject',subject).order('updated_at',{ascending:false})
+    if(error)throw error
+    root.innerHTML=data.length?data.map(item=>`<article class="record"><h3>${escapeHTML(item.topic)} ${item.mistake?'• Mistake':''} ${item.troublesome?'• Needs help':''}</h3><p><strong>Question:</strong> ${escapeHTML(item.question_text)}</p><p><strong>Learner answer:</strong> ${escapeHTML(item.answer||'Not recorded')}</p><p><strong>Working:</strong> ${escapeHTML(item.working||'Not recorded')}</p><p><strong>Expected answer:</strong> ${escapeHTML(item.expected_answer||'Not supplied')}</p><p><strong>Memo:</strong> ${escapeHTML(item.memo_text||'Not supplied')}</p></article>`).join(''):'<p class="muted">No saved question records for this learner and subject yet.</p>'
+  }catch(error){root.textContent='Could not load assigned learner records.';showStatus(error.message||'Access to these records was denied.',true)}
+}
+async function loadTutorLinks(){
+  const {data,error}=await client.rpc('my_tutor_connections')
+  if(error)throw error
+  const root=document.getElementById('tutorLinks')
+  if(!data.length){root.innerHTML='<p class="muted">No link requests yet.</p>';return}
+  root.innerHTML=data.map(link=>{
+    const incoming=link.status==='pending'&&link.requested_by!==currentUser.id
+    const viewRecords=currentRole==='tutor'&&link.status==='approved'&&link.other_role==='learner'
+    return `<article class="card"><div class="row"><strong>${escapeHTML(link.other_name||'Account')}</strong><span class="muted">${escapeHTML(link.other_role)} • ${escapeHTML(link.status)}</span></div><div class="actions">${incoming?`<button class="button primary" data-respond="${escapeHTML(link.id)}" data-accept="true">Approve</button><button class="button" data-respond="${escapeHTML(link.id)}" data-accept="false">Decline</button>`:''}${viewRecords?`<button class="button primary" data-learner-records="${escapeHTML(link.other_user_id)}">Open progress and mistakes</button>`:''}</div></article>`
+  }).join('')
+  root.querySelectorAll('[data-respond]').forEach(button=>button.addEventListener('click',()=>respondToLink(button.dataset.respond,button.dataset.accept==='true')))
+  root.querySelectorAll('[data-learner-records]').forEach(button=>button.addEventListener('click',()=>loadTutorRecords(button.dataset.learnerRecords)))
+}
+async function respondToLink(id,accept){
+  try{
+    const {error}=await client.rpc('respond_to_tutor_link',{p_link_id:id,p_accept:accept})
+    if(error)throw error
+    showStatus(accept?'Learner link approved.':'Link request declined.')
+    await loadTutorLinks()
+  }catch(error){showStatus(error.message||'Could not update this link request.',true)}
+}
+async function loadTutorRecords(learnerId){
+  try{
+    const {data,error}=await client.rpc('tutor_learner_records',{p_learner_id:learnerId})
+    if(error)throw error
+    const root=document.getElementById('tutorRecords')
+    if(!data.length){
+      root.innerHTML='<p class="muted">This learner has no synced question records yet.</p>'
+      return
+    }
+    root.innerHTML=`<h3>${escapeHTML(data[0].learner_name)} • mistake bank</h3>${data.map(item=>`<article class="record"><h3>${escapeHTML(item.subject)} / ${escapeHTML(item.topic)} ${item.mistake?'• Mistake':''} ${item.troublesome?'• Needs help':''}</h3><p><strong>Question:</strong> ${escapeHTML(item.question_text)}</p><p><strong>Answer:</strong> ${escapeHTML(item.answer||'Not recorded')}</p><p><strong>Working:</strong> ${escapeHTML(item.working||'Not recorded')}</p><p><strong>Expected answer:</strong> ${escapeHTML(item.expected_answer||'Not supplied')}</p><p><strong>Memo:</strong> ${escapeHTML(item.memo_text||'Not supplied')}</p></article>`).join('')}`
+  }catch(error){showStatus(error.message||'Could not load learner records.',true)}
+}
+async function loadAdminWorkspace(){
+  const {data:memberships,error:membershipError}=await client.from('school_memberships')
+    .select('school_id,schools(name)').eq('user_id',currentUser.id).eq('member_role','school_admin').eq('status','active')
+  if(membershipError)throw membershipError
+  if(!memberships.length){showStatus('No school administrator role is active on this account.');return}
+  const schools=memberships.map(item=>({id:item.school_id,name:item.schools.name}))
+  let classes=[]
+  for(const school of schools){
+    const {data,error}=await client.from('school_classes').select('id,school_id,class_name,grade').eq('school_id',school.id)
+    if(error)throw error
+    classes=classes.concat(data||[])
+  }
+  const {data:staff,error:staffError}=await client.from('staff_applications').select('id,user_id,school_name,requested_subjects,requested_grades,requested_classes,status').eq('status','pending')
+  if(staffError)throw staffError
+  const pendingStaff=(staff||[]).filter(app=>schools.some(school=>school.name.trim().toLowerCase()===app.school_name.trim().toLowerCase()))
+  document.getElementById('applicationQueue').innerHTML=pendingStaff.length?pendingStaff.map(app=>{
+    const school=schools.find(item=>item.name.trim().toLowerCase()===app.school_name.trim().toLowerCase())
+    return `<article class="card"><strong>Teacher application</strong><p class="muted">Applicant ${escapeHTML(app.user_id)} • ${escapeHTML(app.requested_subjects.join(', '))} • Grades ${escapeHTML(app.requested_grades.join(', '))} • Classes ${escapeHTML(app.requested_classes.join(', '))}</p><button class="button primary" data-approve-teacher="${escapeHTML(app.id)}" data-school="${escapeHTML(school.id)}">Approve teaching assignment</button></article>`
+  }).join(''):'<p class="muted">No teacher applications are awaiting review.</p>'
+  document.getElementById('applicationQueue').querySelectorAll('[data-approve-teacher]').forEach(button=>button.addEventListener('click',()=>approveTeacher(button.dataset.approveTeacher,button.dataset.school)))
+  const {data:requests,error:requestError}=await client.from('school_join_requests').select('id,user_id,school_name,class_name,grade,status').eq('status','pending')
+  if(requestError)throw requestError
+  const pendingRequests=(requests||[]).filter(request=>schools.some(school=>school.name.trim().toLowerCase()===request.school_name.trim().toLowerCase()))
+  document.getElementById('joinQueue').innerHTML=pendingRequests.length?pendingRequests.map(request=>{
+    const options=classes.filter(item=>item.grade===request.grade&&item.school_id===schools.find(school=>school.name.trim().toLowerCase()===request.school_name.trim().toLowerCase()).id&&(!request.class_name||item.class_name.toLowerCase()===request.class_name.toLowerCase()))
+    return `<article class="card"><strong>Learner request • Grade ${request.grade}</strong><p class="muted">Applicant ${escapeHTML(request.user_id)} • ${escapeHTML(request.school_name)} ${escapeHTML(request.class_name||'')}</p><div class="row"><select data-request-class="${escapeHTML(request.id)}"><option value="">Choose matching class</option>${options.map(item=>`<option value="${escapeHTML(item.id)}">${escapeHTML(item.class_name)}</option>`).join('')}</select><button class="button primary" data-approve-learner="${escapeHTML(request.id)}">Approve learner</button></div></article>`
+  }).join(''):'<p class="muted">No learner school requests are awaiting review.</p>'
+  document.getElementById('joinQueue').querySelectorAll('[data-approve-learner]').forEach(button=>button.addEventListener('click',()=>approveLearner(button.dataset.approveLearner)))
+}
+async function approveTeacher(applicationId,schoolId){
+  try{const {error}=await client.rpc('approve_teacher_application',{p_application_id:applicationId,p_school_id:schoolId});if(error)throw error;showStatus('Teacher application approved.');await loadAdminWorkspace()}
+  catch(error){showStatus(error.message||'Could not approve this teacher.',true)}
+}
+async function approveLearner(requestId){
+  const classId=document.querySelector(`[data-request-class="${CSS.escape(requestId)}"]`)?.value
+  if(!classId){showStatus('Choose a matching class first.',true);return}
+  try{const {error}=await client.rpc('approve_school_join_request',{p_request_id:requestId,p_class_id:classId});if(error)throw error;showStatus('Learner request approved.');await loadAdminWorkspace()}
+  catch(error){showStatus(error.message||'Could not approve this learner.',true)}
+}
+document.getElementById('sendLink').addEventListener('click',async()=>{
+  const email=document.getElementById('linkEmail').value.trim()
+  if(!email){showStatus('Enter an email address.',true);return}
+  try{
+    const {error}=await client.rpc('request_tutor_link_by_email',{p_email:email})
+    if(error)throw error
+    document.getElementById('linkEmail').value=''
+    showStatus('If the address belongs to an eligible learner or tutor, a link request has been sent.')
+    await loadTutorLinks()
+  }catch(error){showStatus(error.message||'Could not send this request.',true)}
+})
+;(async()=>{
+  try{
+    client=window.SAExamSupabase.getClient()
+    const {data:{user},error:userError}=await client.auth.getUser()
+    if(userError)throw userError
+    if(!user)throw new Error('Sign in to open the educator workspace.')
+    currentUser=user
+    const {data:profile,error}=await client.from('profiles').select('role').eq('id',user.id).single()
+    if(error)throw error
+    currentRole=profile.role
+    if(currentRole==='teacher'){
+      document.getElementById('teacherSection').hidden=false
+      await loadTeacherWorkspace()
+    }else if(currentRole==='tutor'){
+      document.getElementById('tutorSection').hidden=false
+      await loadTutorLinks()
+    }else if(currentRole==='school_admin'){
+      document.getElementById('staffSection').hidden=false
+      await loadAdminWorkspace()
+    }else{
+      const {data:application,error:applicationError}=await client.from('staff_applications').select('status,school_name').eq('user_id',user.id).order('created_at',{ascending:false}).limit(1)
+      if(applicationError)throw applicationError
+      showStatus(application?.length?`Teacher application for ${application[0].school_name}: ${application[0].status}. Access remains limited until approval.`:'Your account is a learner account. Ask a learner to approve a tutor connection, or submit a teacher application from sign-up.')
+    }
+  }catch(error){showStatus(error.message||'Could not load this workspace.',true)}
+})()
+</script>
+</body>
+</html>

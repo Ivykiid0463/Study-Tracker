@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic Practice | SA Exam Tracker</title>
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,400,1,0&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+.material-symbols-rounded{font-family:'Material Symbols Rounded';font-variation-settings:'FILL' 1;line-height:1}
+body{margin:0;background:#080a09;color:#f5f5f2;font:15px/1.5 Inter,system-ui,sans-serif;padding:22px 18px 100px}
+a{color:inherit}
+.shell{max-width:900px;margin:auto}
+.header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+.icon-btn{width:42px;height:42px;border:1px solid #2b302d;border-radius:8px;background:#131715;display:grid;place-items:center;color:#fff;text-decoration:none}
+.eyebrow{font-size:11px;color:#aaa;font-weight:700;letter-spacing:1.2px;text-transform:uppercase}
+h1{font-size:27px;line-height:1.15;margin:4px 0}
+h2{font-size:16px;margin:0 0 8px}
+.intro{color:#aeb5af;font-size:13px;max-width:650px;margin:6px 0 20px}
+.section{border-top:1px solid #000000;padding:20px 0}
+.study-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.study-tab{min-height:44px;border:1px solid #303832;border-radius:7px;background:#111613;color:#aeb5af;font-size:12px;font-weight:700}
+.study-tab[aria-selected="true"]{background:#fff;color:#000;border-color:#fff}
+.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}
+.muted{color:#aeb5af;font-size:12px}
+.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+input,select,textarea{min-width:0;width:100%;background:#111613;border:1px solid #303832;border-radius:7px;color:#f5f5f2;padding:11px 12px;font:inherit;font-size:13px}
+input[type=file]{padding:8px}
+textarea{resize:vertical;min-height:110px;line-height:1.55}
+button{font:inherit;cursor:pointer}
+.button{min-height:42px;border:1px solid #38433b;border-radius:7px;background:#18201a;color:#f5f5f2;padding:10px 13px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.button.primary{background:#fff;color:#000;border-color:#fff}
+.button:disabled{opacity:.55;cursor:wait}
+.message{min-height:22px;color:#b8c5b9;font-size:12px;margin-top:8px}
+.drafts,.question-list{display:grid;gap:8px;margin-top:12px}
+.draft,.question{background:#111613;border:1px solid #292f2b;border-radius:8px;padding:13px}
+.draft-top,.question-top{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}
+.draft-top strong,.question-top strong{font-size:12px}
+.draft textarea{min-height:100px}
+.draft select{margin-top:8px}
+.save-row{display:flex;justify-content:flex-end;margin-top:10px}
+.filters{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;gap:8px;margin-bottom:10px}
+.vault-groups{display:grid;gap:14px;margin-top:12px}
+.vault-group{overflow:hidden;border:1px solid #303832;border-radius:9px;background:#111613}
+.vault-group-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;background:#171d19;border-bottom:1px solid #303832}
+.vault-group-head strong{font-size:12px}
+.vault-group-head span{font-size:10px;color:#aeb5af}
+.vault-group .question-list{padding:9px;margin:0}
+.vault-group .question{margin:0}
+.row{display:flex;align-items:center;gap:8px}
+.row.wrap{flex-wrap:wrap}
+.question-text{font-size:13px;line-height:1.65;white-space:pre-wrap;overflow-wrap:anywhere}
+.answer-box{border-top:1px solid #29302b;margin-top:12px;padding-top:10px}
+.answer-box summary{font-size:12px;font-weight:700;cursor:pointer}
+.answer-box textarea{min-height:72px;margin-top:8px}
+.answer-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.memo-box{background:#0b0e0c;border:1px solid #29302b;border-radius:7px;padding:10px;margin-top:9px;font-size:12px;line-height:1.55;white-space:pre-wrap}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{font-size:10px;color:#d4dfd5;background:#1a221c;border:1px solid #303d32;border-radius:4px;padding:3px 7px}
+.question-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.question-actions a,.question-actions button{font-size:11px}
+.empty{padding:22px;border:1px dashed #38433b;border-radius:8px;color:#aeb5af;text-align:center;font-size:13px}
+.sim-clock{font-size:25px;font-weight:800;font-variant-numeric:tabular-nums}
+.sim-question{background:#111613;border:1px solid #292f2b;border-radius:8px;padding:13px;margin-top:8px}
+.sim-question textarea{min-height:84px;margin-top:10px}
+.sim-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.add-form{display:grid;gap:8px}
+.scan-preview{display:none;max-width:100%;max-height:280px;object-fit:contain;border:1px solid #303832;border-radius:7px;margin-top:8px}
+.add-form .button{justify-self:end}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#0e120f;border-top:1px solid #29302b;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 0 14px;z-index:20}
+.nav-item{text-decoration:none;color:#79817b;font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav-item.active{color:#fff}
+@media(max-width:750px){.filters{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){body{padding:16px 12px 94px}.controls{grid-template-columns:1fr 1fr}.controls input[type=file]{grid-column:1/-1}.filters{grid-template-columns:1fr}.section-head{align-items:flex-start;flex-direction:column;gap:2px}.intro{font-size:12px}}
+</style>
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+</head>
+<body>
+<main class="shell">
+  <header class="header"><a class="icon-btn" href="home.html" aria-label="Back to home"><span class="material-symbols-rounded">arrow_back</span></a><div><div class="eyebrow">NSC • IEB study</div><h1>Study</h1></div></header>
+  <p class="intro">Build a question bank from your papers, organise questions by topic, and practise at your own pace.</p>
+  <div class="message" id="cloudSyncStatus" role="status" aria-live="polite">Questions are saved on this device. Sign in to sync them with your account.</div>
+  <nav class="study-tabs" role="tablist" aria-label="Study modes">
+    <button class="study-tab" type="button" role="tab" data-study-mode="topics" aria-selected="true">By topic</button>
+    <button class="study-tab" type="button" role="tab" data-study-mode="paper" aria-selected="false">Question paper</button>
+    <button class="study-tab" type="button" role="tab" data-study-mode="mock" aria-selected="false">Mock exam</button>
+  </nav>
+  <section class="section" data-study-panel="topics" aria-labelledby="buildTitle">
+    <div class="section-head"><div><h2 id="buildTitle">Build questions from a paper</h2><span class="muted">Text-based PDFs work best. Scanned papers may need OCR before their text can be extracted.</span><span class="muted" style="display:block;margin-top:5px">Known paper maps use question number; other papers use text clues. Topic tags are suggestions: check them before saving. <a href="https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/tabid/420/Default.aspx" target="_blank" rel="noopener">DBE CAPS</a> · <a href="https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations/tabid/338/Default.aspx" target="_blank" rel="noopener">DBE past papers</a></span></div><a class="muted" href="past-papers.html">Browse supplied papers</a></div>
+    <div class="controls">
+      <input id="pdfFile" type="file" accept="application/pdf,.pdf" aria-label="Choose an exam paper PDF">
+      <select id="gradeInput" aria-label="Grade"><option value="11">Grade 11</option><option value="12" selected>Grade 12</option></select>
+      <select id="subjectInput" aria-label="Subject"><option>Mathematics</option><option>Mathematical Literacy</option></select>
+    </div>
+    <div style="margin-top:8px;display:flex;justify-content:flex-end"><button class="button primary" id="extractButton" type="button"><span class="material-symbols-rounded">content_cut</span>Extract questions</button></div>
+    <div class="message" id="extractMessage" aria-live="polite"></div>
+    <div id="drafts" class="drafts"></div>
+  </section>
+  <section class="section" data-study-panel="topics" aria-labelledby="savedTitle" id="question-vault">
+    <div class="section-head"><div><h2 id="savedTitle">Question vault</h2><span class="muted" id="savedSummary"></span></div><span class="muted">Grouped by subject and topic</span></div>
+    <div class="filters">
+      <input id="questionSearch" type="search" placeholder="Search questions or sources" aria-label="Search saved questions">
+      <select id="subjectFilter" aria-label="Filter by subject"><option value="">All subjects</option><option>Mathematics</option><option>Mathematical Literacy</option></select>
+      <select id="topicFilter" aria-label="Filter by topic"><option value="">All topics</option></select>
+      <select id="sortFilter" aria-label="Sort questions"><option value="recent">Newest first</option><option value="oldest">Oldest first</option><option value="topic">Topic A–Z</option></select>
+    </div>
+    <div class="row wrap" style="justify-content:space-between;margin:8px 0"><label class="row"><input id="mistakesOnly" type="checkbox">Mistakes only</label><button class="button" id="shuffleReview" type="button"><span class="material-symbols-rounded">shuffle</span>Shuffle review</button></div>
+    <div id="questionList" class="question-list"></div>
+  </section>
+  <section class="section" data-study-panel="paper" aria-labelledby="paperPracticeTitle" hidden>
+    <div class="section-head"><div><h2 id="paperPracticeTitle">Question paper practice</h2><span class="muted">Choose an imported paper, then practise its questions in their original order.</span></div><a class="muted" href="past-papers.html">Open paper vault</a></div>
+    <p class="muted" style="margin-bottom:10px">New paper? <button class="button" id="importPaper" type="button">Import questions</button> from a PDF in By topic first.</p>
+    <div class="controls"><select id="paperSource" aria-label="Choose an imported question paper"><option value="">Choose a saved paper</option></select><select id="paperMinutes" aria-label="Question paper time"><option value="60">1 hour</option><option value="120">2 hours</option><option value="180" selected>3 hours</option></select><button class="button primary" id="paperStart" type="button"><span class="material-symbols-rounded">play_arrow</span>Start paper</button></div>
+    <div class="sim-tools" style="margin-top:10px"><button class="button" id="paperFinish" type="button" disabled><span class="material-symbols-rounded">flag</span>Finish paper</button><span class="sim-clock" id="paperClock">03:00:00</span><span class="muted" id="paperAttempted">0 answers written</span></div>
+    <div class="message" id="paperMessage" aria-live="polite">Extract questions from a paper in By topic first. This mode does not auto-mark answers.</div>
+    <div id="paperQuestions"></div>
+  </section>
+  <section class="section" data-study-panel="mock" aria-labelledby="simTitle" hidden>
+    <div class="section-head"><div><h2 id="simTitle">Mock exam</h2><span class="muted">Timed practice from saved questions. Compare answers with the paper memo; no automatic mark is claimed.</span></div></div>
+    <div class="controls"><select id="simSubject" aria-label="Exam practice subject"><option value="">All subjects</option><option>Mathematics</option><option>Mathematical Literacy</option></select><select id="simCount" aria-label="Number of questions"><option value="10">10 questions</option><option value="20">20 questions</option><option value="all">All saved questions</option></select><select id="simMinutes" aria-label="Exam time"><option value="15">15 minutes</option><option value="30" selected>30 minutes</option><option value="60">60 minutes</option></select></div>
+    <div class="sim-tools" style="margin-top:10px"><button class="button primary" id="simStart" type="button"><span class="material-symbols-rounded">play_arrow</span>Start mock</button><button class="button" id="simFinish" type="button" disabled><span class="material-symbols-rounded">flag</span>Finish mock</button><button class="button" id="simFullscreen" type="button"><span class="material-symbols-rounded">fullscreen</span>Fullscreen</button><span class="sim-clock" id="simClock">30:00</span></div>
+    <div class="message" id="simMessage" aria-live="polite">Select a duration and start when ready.</div>
+    <p class="muted">Focus monitor: records when you leave this tab during a mock. It does not use a camera, microphone, or AI.</p>
+    <div id="simQuestions"></div>
+  </section>
+    <section class="section" data-study-panel="topics" aria-labelledby="manualTitle">
+    <div class="section-head"><div><h2 id="manualTitle">Add a question manually</h2><span class="muted">Useful for scanned pages or questions the splitter did not detect.</span></div></div>
+    <div class="add-form">
+      <label class="muted" for="questionImage">Snap or choose a question image</label>
+      <div class="controls"><input id="questionImage" type="file" accept="image/*" capture="environment" aria-label="Photograph or choose a question"><button class="button" id="scanImage" type="button"><span class="material-symbols-rounded">document_scanner</span>Read image</button></div>
+      <img class="scan-preview" id="scanPreview" alt="Selected question preview">
+      <div class="message" id="scanMessage" aria-live="polite"></div>
+      <textarea id="manualText" placeholder="Paste or type one question" aria-label="Question text"></textarea>
+      <div class="controls"><select id="manualGrade" aria-label="Question grade"><option value="11">Grade 11</option><option value="12" selected>Grade 12</option></select><select id="manualSubject" aria-label="Question subject"><option>Mathematics</option><option>Mathematical Literacy</option></select><input id="manualTopic" list="topicSuggestions" placeholder="Topic (e.g. Topic 1 — Algebra)" aria-label="Question topic"><datalist id="topicSuggestions"></datalist></div>
+      <textarea id="manualExpectedAnswer" placeholder="Expected answer (optional; enables exact-answer checking)" aria-label="Expected answer"></textarea>
+      <textarea id="manualMemo" placeholder="Memo or marking guideline (optional)" aria-label="Memo"></textarea>
+      <textarea id="manualNotes" placeholder="Guided notes for learners who mark this troublesome (optional)" aria-label="Guided notes"></textarea>
+      <input id="manualVideos" type="url" placeholder="Helpful video URL (optional)" aria-label="Helpful video URL">
+      <button class="button primary" id="addManual" type="button"><span class="material-symbols-rounded">add</span>Add to practice set</button>
+    </div>
+  </section>
+</main>
+<nav class="bottom-nav" aria-label="Main navigation">
+  <a href="home.html" class="nav-item"><span class="material-symbols-rounded">home</span>HOME</a>
+  <a href="practice.html" class="nav-item active"><span class="material-symbols-rounded">edit_note</span>STUDY</a>
+  <a href="leaderboard.html" class="nav-item"><span class="material-symbols-rounded">trophy</span>BOARD</a>
+  <a href="profile.html" class="nav-item"><span class="material-symbols-rounded">person</span>PROFILE</a>
+</nav>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="app-supabase.js"></script>
+<script>
+const mathTopics=['Algebra','Patterns, sequences and series','Functions','Differential calculus','Finance, growth and decay','Probability','Statistics','Analytical geometry','Euclidean geometry','Trigonometry','Measurement','Other']
+const literacyTopics=['Finance','Maps, plans and other representations','Measurement','Data handling','Probability','Other']
+const questionKey='sa_exam_questions'
+let cloudClient=null
+let cloudUserId=null
+let cloudSyncReady=false
+let cloudSyncTimer=null
+let questionTimeObserver=null
+let activeQuestionId=null
+let activeQuestionSince=0
+let drafts=[]
+let shuffleReview=false
+let scannedSourceName=''
+let sourcePath=new URLSearchParams(location.search).get('paper')||''
+const subjectParam=new URLSearchParams(location.search).get('subject')
+const gradeParam=new URLSearchParams(location.search).get('grade')
+let focusWarnings=0
+function setStudyMode(mode){
+  if(!['topics','paper','mock'].includes(mode))mode='topics'
+  document.querySelectorAll('[data-study-mode]').forEach(button=>button.setAttribute('aria-selected',String(button.dataset.studyMode===mode)))
+  document.querySelectorAll('[data-study-panel]').forEach(panel=>{panel.hidden=panel.dataset.studyPanel!==mode})
+  localStorage.setItem('sa_exam_study_mode',mode)
+  if(mode==='paper')refreshPaperSources()
+}
+document.querySelectorAll('[data-study-mode]').forEach(button=>button.addEventListener('click',()=>setStudyMode(button.dataset.studyMode)))
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&simTimer){
+    focusWarnings++
+    document.getElementById('simMessage').textContent=`Focus monitor: ${focusWarnings} tab ${focusWarnings===1?'switch':'switches'} recorded during this mock. No camera or microphone is used.`
+  }
+})
+if(['Mathematics','Mathematical Literacy'].includes(subjectParam))document.getElementById('subjectInput').value=subjectParam
+if(['11','12'].includes(gradeParam))document.getElementById('gradeInput').value=gradeParam
+document.getElementById('manualSubject').value=document.getElementById('subjectInput').value
+document.getElementById('manualGrade').value=document.getElementById('gradeInput').value
+if(sourcePath)document.getElementById('extractMessage').textContent='Choose the matching PDF from your device to extract questions. If the app is hosted locally, it will also try loading the supplied paper directly.'
+else if(localStorage.getItem('sa_exam_data_saver')==='true')document.getElementById('extractMessage').textContent='Data saver is on. PDF and OCR libraries download only when you start extraction.'
+setStudyMode(sourcePath?'topics':new URLSearchParams(location.search).get('mode')||localStorage.getItem('sa_exam_study_mode')||'topics')
+const libraryLoads=new Map()
+function loadLibrary(url,name){
+  if(window[name])return Promise.resolve(window[name])
+  if(!libraryLoads.has(name))libraryLoads.set(name,new Promise((resolve,reject)=>{
+    const script=document.createElement('script')
+    script.src=url;script.async=true
+    script.onload=()=>window[name]?resolve(window[name]):reject(new Error('The reader library did not initialise.'))
+    script.onerror=()=>reject(new Error('Could not load the reader library. Check your connection and try again.'))
+    document.head.appendChild(script)
+  }))
+  return libraryLoads.get(name)
+}
+function loadQuestions(){try{return JSON.parse(localStorage.getItem(questionKey)||'[]')}catch{return []}}
+function showCloudStatus(text,isError=false){
+  const status=document.getElementById('cloudSyncStatus')
+  status.textContent=text
+  status.style.borderColor=isError?'#b44':''
+}
+function saveQuestions(questions){
+  localStorage.setItem(questionKey,JSON.stringify(questions))
+  if(cloudSyncReady&&cloudUserId){
+    clearTimeout(cloudSyncTimer)
+    cloudSyncTimer=setTimeout(()=>syncQuestions().catch(error=>{
+      showCloudStatus(`Cloud sync failed: ${error.message||'Please try again.'} Your local copy is still saved.`,true)
+    }),500)
+  }
+}
+function questionToRow(question){
+  return {
+    user_id:cloudUserId,
+    client_id:String(question.id),
+    grade:question.grade?Number(question.grade):null,
+    subject:question.subject||'Other',
+    topic:question.topic||'Other',
+    question_text:question.text||'',
+    question_number:question.questionNumber||null,
+    source_name:question.sourceName||null,
+    source_path:question.sourcePath||null,
+    answer:question.answer||null,
+    working:question.working||null,
+    expected_answer:question.expectedAnswer||null,
+    memo_text:question.memoText||null,
+    explanation_notes:question.explanationNotes||null,
+    help_videos:Array.isArray(question.helpVideos)?question.helpVideos:[],
+    is_correct:typeof question.isCorrect==='boolean'?question.isCorrect:null,
+    solved:Boolean(question.solved),
+    mistake:Boolean(question.mistake),
+    troublesome:Boolean(question.troublesome),
+    attempts:Number(question.attempts)||0,
+    time_spent_ms:Number(question.timeSpentMs)||0,
+    created_at:question.createdAt||new Date().toISOString()
+  }
+}
+function rowToQuestion(row){
+  return {
+    id:row.client_id,grade:row.grade?String(row.grade):'',subject:row.subject,topic:row.topic,
+    text:row.question_text,questionNumber:row.question_number||'',sourceName:row.source_name||'',
+    sourcePath:row.source_path||'',answer:row.answer||'',working:row.working||'',
+    expectedAnswer:row.expected_answer||'',memoText:row.memo_text||'',
+    explanationNotes:row.explanation_notes||'',helpVideos:Array.isArray(row.help_videos)?row.help_videos:[],
+    isCorrect:row.is_correct,solved:Boolean(row.solved),mistake:Boolean(row.mistake),
+    troublesome:Boolean(row.troublesome),attempts:Number(row.attempts)||0,
+    timeSpentMs:Number(row.time_spent_ms)||0,createdAt:row.created_at,updatedAt:row.updated_at
+  }
+}
+async function syncQuestions(){
+  if(!cloudClient||!cloudUserId)return
+  const rows=loadQuestions().map(questionToRow)
+  if(!rows.length)return
+  const {error}=await cloudClient.from('learner_questions').upsert(rows,{onConflict:'user_id,client_id'})
+  if(error)throw error
+  showCloudStatus(`Synced ${rows.length} question${rows.length===1?'':'s'} to your account.`)
+}
+async function initializeCloudSync(){
+  try{
+    cloudClient=window.SAExamSupabase.getClient()
+    const {data:{user},error:userError}=await cloudClient.auth.getUser()
+    if(userError)throw userError
+    if(!user){
+      showCloudStatus('Questions are saved on this device. Sign in to sync them with your account.')
+      return
+    }
+    cloudUserId=user.id
+    showCloudStatus('Loading your saved questions…')
+    const {data,error}=await cloudClient.from('learner_questions')
+      .select('*').eq('user_id',cloudUserId)
+    if(error)throw error
+    const merged=new Map(loadQuestions().map(question=>[String(question.id),question]))
+    for(const row of data||[]){
+      const remote=rowToQuestion(row)
+      const local=merged.get(String(remote.id))
+      if(!local||String(remote.updatedAt||remote.createdAt)>=String(local.updatedAt||local.createdAt||'')){
+        merged.set(String(remote.id),remote)
+      }
+    }
+    const questions=[...merged.values()]
+    saveQuestions(questions)
+    cloudSyncReady=true
+    renderQuestions()
+    await syncQuestions()
+  }catch(error){
+    showCloudStatus(`Cloud sync unavailable: ${error.message||'Your questions remain saved on this device.'}`,true)
+  }
+}
+function saveActiveQuestionTime(){
+  if(!activeQuestionId||!activeQuestionSince)return
+  const elapsed=Math.max(0,Date.now()-activeQuestionSince)
+  const questions=loadQuestions()
+  const question=questions.find(item=>item.id===activeQuestionId)
+  if(question){question.timeSpentMs=(Number(question.timeSpentMs)||0)+elapsed;saveQuestions(questions)}
+  activeQuestionSince=Date.now()
+}
+function observeQuestionTime(root=document){
+  if(!('IntersectionObserver'in window))return
+  saveActiveQuestionTime()
+  questionTimeObserver?.disconnect()
+  questionTimeObserver=new IntersectionObserver(entries=>{
+    const visible=entries.filter(entry=>entry.isIntersecting&&entry.intersectionRatio>=0.25).sort((a,b)=>b.intersectionRatio-a.intersectionRatio)[0]
+    if(visible){
+      const nextId=visible.target.dataset.trackQuestion
+      if(nextId!==activeQuestionId){saveActiveQuestionTime();activeQuestionId=nextId;activeQuestionSince=Date.now()}
+    }else if(entries.some(entry=>entry.target.dataset.trackQuestion===activeQuestionId)){
+      saveActiveQuestionTime();activeQuestionId=null;activeQuestionSince=0
+    }
+  },{threshold:[0.25]})
+  root.querySelectorAll('[data-track-question]').forEach(question=>questionTimeObserver.observe(question))
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){saveActiveQuestionTime();activeQuestionSince=0}
+  else if(activeQuestionId)activeQuestionSince=Date.now()
+})
+window.addEventListener('pagehide',saveActiveQuestionTime)
+function addQuestion(question){
+  const questions=loadQuestions()
+  questions.unshift({...question,id:`q-${Date.now()}-${Math.random().toString(36).slice(2,8)}`,solved:false,createdAt:new Date().toISOString()})
+  saveQuestions(questions)
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))}
+function topicsFor(subject){return subject==='Mathematical Literacy'?literacyTopics:mathTopics}
+function fillTopicSuggestions(list,subject){
+  list.innerHTML=topicsFor(subject).map(topic=>`<option value="${escapeHTML(topic)}"></option>`).join('')
+}
+fillTopicSuggestions(document.getElementById('topicSuggestions'),document.getElementById('manualSubject').value)
+function guessTopic(text,subject){
+  const value=text.toLowerCase()
+  if(subject==='Mathematical Literacy'){
+    const literacyRules=[
+      ['Finance',/interest|budget|bank|loan|tax|income|salary|exchange rate|inflation/],
+      ['Maps, plans and other representations',/map|scale drawing|floor plan|plan view|route|timetable/],
+      ['Measurement',/area|volume|perimeter|mass|temperature|convert.*unit|length/],
+      ['Data handling',/mean|median|mode|quartile|graph|table|data|survey|average/],
+      ['Probability',/probabilit|chance|likelihood/]
+    ]
+    return literacyRules.find(([,pattern])=>pattern.test(value))?.[0]||'Other'
+  }
+  const rules=[
+    ['Differential calculus',/differentiat|derivative|gradient|turning point|stationary|rate of change/],
+    ['Trigonometry',/sine|cosine|tangent|trigonom|\bsin\b|\bcos\b/],
+    ['Analytical geometry',/gradient of|midpoint|distance between|equation of a circle|coordinate/],
+    ['Euclidean geometry',/prove that|cyclic quadrilateral|parallel lines|similar triangles|congruen/],
+    ['Finance, growth and decay',/compound interest|depreciat|annuit|inflation|growth and decay/],
+    ['Probability',/probabilit|independent events|tree diagram/],
+    ['Statistics',/standard deviation|quartile|histogram|cumulative frequency|mean of the data/],
+    ['Patterns, sequences and series',/sequence|series|arithmetic pattern|geometric pattern|\bterm n\b/],
+    ['Functions',/function|\basymptote\b|\bparabola\b|hyperbola|\bgraph\b/],
+    ['Algebra',/factoris|factoriz|solve for|simplify|quadratic|equation|inequalit/],
+    ['Measurement',/surface area|volume of|perimeter|convert.*unit/]
+  ]
+  return rules.find(([,pattern])=>pattern.test(value))?.[0]||'Other'
+}
+function paperTopicMap(grade,subject,sourceName){
+  const paper=sourceName.match(/(?:paper\s*|\bP)([12])\b/i)?.[1]
+  const year=sourceName.match(/(?<!\d)(20\d{2})(?!\d)/)?.[1]
+  if(grade==='12'&&subject==='Mathematics'&&paper==='1'&&year==='2026'&&/june/i.test(sourceName)){
+    return {
+      '1':'Algebra',
+      '2':'Patterns, sequences and series',
+      '3':'Patterns, sequences and series',
+      '4':'Functions',
+      '5':'Analytical geometry',
+      '6':'Functions',
+      '7':'Differential calculus',
+      '8':'Differential calculus',
+      '9':'Functions'
+    }
+  }
+  return null
+}
+function splitQuestions(text){
+  const lines=text.split(/\r?\n/).map(line=>line.replace(/\s+/g,' ').trim()).filter(Boolean)
+  const firstQuestion=lines.findIndex(line=>/\bQUESTION\s+1\b/i.test(line))
+  const questionLines=firstQuestion<0?lines:lines.slice(firstQuestion)
+  const markers=[]
+  questionLines.forEach((line,index)=>{
+    const match=line.match(/^(QUESTION\s+[1-9]\d*|[1-9]\d?(?:\.\d+)+)(?:\s*[:.)]?\s+|$)/i)
+    if(match)markers.push({index,label:match[1].toUpperCase()})
+  })
+  const subquestions=markers.filter(item=>/^\d+(?:\.\d+)+$/.test(item.label))
+  const starts=(subquestions.length?subquestions:markers).filter(item=>!subquestions.some(child=>child.label.startsWith(`${item.label}.`)))
+  return starts.map((item,index)=>({label:item.label,text:questionLines.slice(item.index,starts[index+1]?.index??questionLines.length).join('\n').trim()})).filter(item=>item.text.length>=22)
+}
+async function extractPdf(data){
+  const pdfLibrary=await loadLibrary('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','pdfjsLib')
+  pdfLibrary.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
+  const pdf=await pdfLibrary.getDocument({data}).promise
+  const lines=[]
+  for(let pageNumber=1;pageNumber<=pdf.numPages;pageNumber++){
+    const page=await pdf.getPage(pageNumber)
+    const content=await page.getTextContent()
+    const pageLines=[]
+    content.items.forEach(item=>{
+      if(!item.str.trim())return
+      const y=item.transform[5]
+      let line=pageLines.find(candidate=>Math.abs(candidate.y-y)<2.5)
+      if(!line){line={y,items:[]};pageLines.push(line)}
+      line.items.push({x:item.transform[4],text:item.str})
+    })
+    pageLines.sort((a,b)=>b.y-a.y).forEach(line=>lines.push(line.items.sort((a,b)=>a.x-b.x).map(item=>item.text).join(' ').replace(/\s+/g,' ').trim()))
+    document.getElementById('extractMessage').textContent=`Reading page ${pageNumber} of ${pdf.numPages}...`
+  }
+  return splitQuestions(lines.join('\n'))
+}
+function renderDrafts(){
+  const root=document.getElementById('drafts')
+  if(!drafts.length){root.innerHTML='';return}
+  root.innerHTML=drafts.map((item,index)=>`<article class="draft"><div class="draft-top"><strong>Question ${escapeHTML(item.label)}</strong><span class="muted">${escapeHTML(item.topicSource||'Topic suggestion')} • Review</span></div><textarea data-draft-text="${index}" aria-label="Extracted question ${escapeHTML(item.label)}">${escapeHTML(item.text)}</textarea><select data-draft-topic="${index}" aria-label="Topic for question ${escapeHTML(item.label)}">${topicsFor(document.getElementById('subjectInput').value).map(topic=>`<option value="${escapeHTML(topic)}" ${topic===item.topic?'selected':''}>${escapeHTML(topic)}</option>`).join('')}</select></article>`).join('')+`<div class="save-row"><button class="button primary" id="saveDrafts" type="button"><span class="material-symbols-rounded">save</span>Save ${drafts.length} questions</button></div>`
+  root.querySelectorAll('[data-draft-text]').forEach(field=>field.addEventListener('input',()=>{drafts[Number(field.dataset.draftText)].text=field.value}))
+  root.querySelectorAll('[data-draft-topic]').forEach(field=>field.addEventListener('change',()=>{drafts[Number(field.dataset.draftTopic)].topic=field.value}))
+  document.getElementById('saveDrafts').addEventListener('click',saveDrafts)
+}
+function saveDrafts(){
+  const subject=document.getElementById('subjectInput').value
+  const grade=document.getElementById('gradeInput').value
+  const file=document.getElementById('pdfFile').files[0]
+  const sourceName=file?.name||sourcePath.split('/').pop()||'Uploaded paper'
+  let saved=0
+  drafts.forEach(item=>{
+    const text=item.text.trim()
+    if(!text)return
+    addQuestion({grade,subject,topic:item.topic,text,sourceName,sourcePath,questionNumber:item.label,topicSource:item.topicSource})
+    saved++
+  })
+  drafts=[]
+  document.getElementById('drafts').innerHTML=''
+  document.getElementById('extractMessage').textContent=`Saved ${saved} questions. You can now filter them by topic below.`
+  renderQuestions()
+  refreshPaperSources()
+}
+async function extractSelected(){
+  const button=document.getElementById('extractButton')
+  const message=document.getElementById('extractMessage')
+  const file=document.getElementById('pdfFile').files[0]
+  button.disabled=true
+  try{
+    if(localStorage.getItem('sa_exam_data_saver')==='true'&&!window.pdfjsLib&&!confirm('This will download the PDF reader over your connection. Continue?'))return
+    let data
+    let sourceName
+    if(file){data=await file.arrayBuffer();sourceName=file.name;sourcePath=''}
+    else if(sourcePath){
+      const response=await fetch(sourcePath)
+      if(!response.ok)throw new Error('The local paper could not be opened here. Download it from Past Papers, then choose the PDF above.')
+      data=await response.arrayBuffer()
+      sourceName=sourcePath.split('/').pop()
+    }else throw new Error('Choose a paper PDF first, or select one from the Past Papers page.')
+    const extracted=await extractPdf(data)
+    if(!extracted.length)throw new Error('No numbered questions were detected. This may be a scanned paper; use Add a question manually or run OCR first.')
+    const grade=document.getElementById('gradeInput').value
+    const subject=document.getElementById('subjectInput').value
+    const topicMap=paperTopicMap(grade,subject,sourceName)
+    drafts=extracted.map(item=>{
+      const questionNumber=item.label.match(/^(\d+)/)?.[1]
+      const mappedTopic=topicMap?.[questionNumber]
+      return {...item,topic:mappedTopic||guessTopic(item.text,subject),topicSource:mappedTopic?`Q${questionNumber} map • Grade ${grade} ${subject} P1 • June 2026`:'Text suggestion'}
+    })
+    message.textContent=`Found ${drafts.length} numbered questions in ${sourceName}. Check the extracted text and topic tags before saving.`
+    renderDrafts()
+  }catch(error){message.textContent=error.message||'Could not read this PDF.'}
+  finally{button.disabled=false}
+}
+function updateTopicFilter(){
+  const subject=document.getElementById('subjectFilter').value
+  const topics=[...new Set(loadQuestions().filter(q=>!subject||q.subject===subject).map(q=>q.topic).filter(Boolean))].sort()
+  const filter=document.getElementById('topicFilter')
+  const previous=filter.value
+  filter.innerHTML='<option value="">All topics</option>'+topics.map(topic=>`<option value="${escapeHTML(topic)}">${escapeHTML(topic)}</option>`).join('')
+  if(topics.includes(previous))filter.value=previous
+}
+function toggleSolved(id){
+  const questions=loadQuestions()
+  const question=questions.find(item=>item.id===id)
+  if(!question)return
+  question.solved=!question.solved
+  question.solvedAt=question.solved?new Date().toISOString():null
+  saveQuestions(questions)
+  const profile=JSON.parse(localStorage.getItem('user_profile')||'{}')
+  profile.points=Math.max(0,(Number(profile.points)||0)+(question.solved?10:-10))
+  localStorage.setItem('user_profile',JSON.stringify(profile))
+  renderQuestions()
+}
+function toggleMistake(id){
+  const questions=loadQuestions()
+  const question=questions.find(item=>item.id===id)
+  if(!question)return
+  question.mistake=!question.mistake
+  question.mistakeUpdatedAt=new Date().toISOString()
+  saveQuestions(questions)
+  renderQuestions()
+}
+function readQuestion(id){
+  const question=loadQuestions().find(item=>item.id===id)
+  if(!question||!('speechSynthesis'in window)){document.getElementById('extractMessage').textContent='Read aloud is not supported in this browser.';return}
+  const utterance=new SpeechSynthesisUtterance(question.text)
+  const language=JSON.parse(localStorage.getItem('user_profile')||'{}').maths_language
+  utterance.lang=language==='af'?'af-ZA':'en-ZA'
+  speechSynthesis.cancel()
+  speechSynthesis.speak(utterance)
+}
+function saveAnswer(id){
+  const question=loadQuestions().find(item=>item.id===id)
+  const answer=document.getElementById(`answer-${id}`)?.value.trim()||''
+  const working=document.getElementById(`working-${id}`)?.value.trim()||''
+  if(!question)return
+  question.answer=answer
+  question.working=working
+  question.answeredAt=answer?new Date().toISOString():null
+  saveQuestions(loadQuestions().map(item=>item.id===id?question:item))
+  document.getElementById(`answerStatus-${id}`).textContent=answer?'Answer and working saved.':'Answer cleared.'
+}
+function checkAnswer(id){
+  const questions=loadQuestions()
+  const question=questions.find(item=>item.id===id)
+  if(!question)return
+  question.answer=document.getElementById(`answer-${id}`)?.value.trim()||''
+  question.working=document.getElementById(`working-${id}`)?.value.trim()||''
+  if(!question.expectedAnswer){
+    saveQuestions(questions)
+    document.getElementById(`answerStatus-${id}`).textContent='No expected answer is stored, so this answer was not auto-marked. Compare your working with the memo if one is available.'
+    return
+  }
+  const normalise=value=>String(value).trim().toLocaleLowerCase().replace(/\s+/g,' ')
+  question.isCorrect=normalise(question.answer)===normalise(question.expectedAnswer)
+  question.attempts=(Number(question.attempts)||0)+1
+  question.mistake=!question.isCorrect
+  question.solved=true
+  saveQuestions(questions)
+  const status=document.getElementById(`answerStatus-${id}`)
+  status.textContent=question.isCorrect
+    ?'Exact answer match. Review the memo too; this check does not award partial marks.'
+    :'Answer differs from the saved expected answer. Review your steps and compare them with the memo below.'
+  const feedback=document.getElementById(`guidedFeedback-${id}`)
+  if(feedback)feedback.hidden=question.isCorrect||!question.troublesome
+}
+function toggleTroublesome(id){
+  const questions=loadQuestions()
+  const question=questions.find(item=>item.id===id)
+  if(!question)return
+  question.troublesome=!question.troublesome
+  saveQuestions(questions)
+  renderQuestions()
+}
+function safeVideoLinks(videos){
+  return videos.map(value=>{
+    try{
+      const url=new URL(value)
+      return ['https:','http:'].includes(url.protocol)?url.href:''
+    }catch{return ''}
+  }).filter(Boolean)
+}
+function startVoiceAnswer(id,button){
+  const Recognition=window.SpeechRecognition||window.webkitSpeechRecognition
+  const status=document.getElementById(`answerStatus-${id}`)
+  if(!Recognition){status.textContent='Voice input is not supported in this browser. Type your answer instead.';return}
+  const recognition=new Recognition()
+  recognition.lang=JSON.parse(localStorage.getItem('user_profile')||'{}').maths_language==='af'?'af-ZA':'en-ZA'
+  recognition.interimResults=false
+  recognition.onstart=()=>{button.disabled=true;status.textContent='Listening…'}
+  recognition.onresult=event=>{
+    const answer=document.getElementById(`answer-${id}`)
+    answer.value=`${answer.value}${answer.value?' ':''}${event.results[0][0].transcript}`
+    status.textContent='Voice captured. Save your answer when ready.'
+  }
+  recognition.onerror=()=>{status.textContent='Voice input stopped. You can type your answer instead.'}
+  recognition.onend=()=>{button.disabled=false}
+  recognition.start()
+}
+function renderQuestions(){
+  updateTopicFilter()
+  const subject=document.getElementById('subjectFilter').value
+  const topic=document.getElementById('topicFilter').value
+  const search=document.getElementById('questionSearch').value.trim().toLowerCase()
+  const sort=document.getElementById('sortFilter').value
+  let questions=loadQuestions().filter(q=>(!subject||q.subject===subject)&&(!topic||q.topic===topic)&&(!document.getElementById('mistakesOnly').checked||q.mistake)&&(!search||`${q.text} ${q.subject} ${q.topic} ${q.sourceName}`.toLowerCase().includes(search)))
+  if(shuffleReview)questions=questions.map(question=>({question,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(item=>item.question)
+  else if(sort==='oldest')questions.sort((a,b)=>String(a.createdAt||'').localeCompare(String(b.createdAt||'')))
+  else if(sort==='topic')questions.sort((a,b)=>`${a.subject} ${a.topic} ${a.text}`.localeCompare(`${b.subject} ${b.topic} ${b.text}`))
+  else questions.sort((a,b)=>String(b.createdAt||'').localeCompare(String(a.createdAt||'')))
+  document.getElementById('savedSummary').textContent=`${questions.length} questions • ${questions.filter(q=>q.solved).length} practised • 10 points per completed question`
+  const root=document.getElementById('questionList')
+  if(!questions.length){root.innerHTML=document.getElementById('mistakesOnly').checked?'<div class="empty">No questions marked as mistakes yet.</div>':'<div class="empty">Your saved questions will appear here. Start by extracting a supplied paper or adding a question.</div>';return}
+  const groups=new Map()
+  questions.forEach(question=>{
+    const key=`${question.subject||'Other'}\u0000${question.topic||'Unsorted'}`
+    if(!groups.has(key))groups.set(key,[])
+    groups.get(key).push(question)
+  })
+  root.innerHTML='<div class="vault-groups">'+[...groups.entries()].map(([key,items])=>{
+    const [groupSubject,groupTopic]=key.split('\u0000')
+    return `<section class="vault-group"><header class="vault-group-head"><strong>${escapeHTML(groupSubject)} <span aria-hidden="true">/</span> ${escapeHTML(groupTopic)}</strong><span>${items.length} ${items.length===1?'question':'questions'}</span></header><div class="question-list">${items.map(q=>`<article class="question"><div class="question-top"><strong>Grade ${escapeHTML(q.grade)}${q.questionNumber?` • Q${escapeHTML(q.questionNumber)}`:''}</strong><span class="tag">${escapeHTML(q.topic||'Other')}${q.mistake?' • Review':''}</span></div><div class="question-text">${escapeHTML(q.text)}</div><div class="question-actions"><button class="button ${q.solved?'':'primary'}" type="button" data-solved="${escapeHTML(q.id)}"><span class="material-symbols-rounded">${q.solved?'check_circle':'task_alt'}</span>${q.solved?'Practised':'Mark practised'}</button><button class="button ${q.mistake?'danger-text':''}" type="button" data-mistake="${escapeHTML(q.id)}"><span class="material-symbols-rounded">${q.mistake?'error':'flag'}</span>${q.mistake?'In mistake bank':'Add to mistakes'}</button><button class="button ${q.troublesome?'primary':''}" type="button" data-troublesome="${escapeHTML(q.id)}"><span class="material-symbols-rounded">help</span>${q.troublesome?'Troublesome topic':'Need topic help'}</button><button class="button" type="button" data-read="${escapeHTML(q.id)}"><span class="material-symbols-rounded">volume_up</span>Read aloud</button><span class="muted">${escapeHTML(q.sourceName||'Added manually')}</span>${q.sourcePath?`<a class="button" href="${q.sourcePath.split('/').map(encodeURIComponent).join('/')}" target="_blank" rel="noopener">Open paper</a>`:''}</div><details class="answer-box"><summary>My answer and working${q.answer?' • saved':''}</summary><textarea id="answer-${escapeHTML(q.id)}" aria-label="Your answer" placeholder="Type your answer">${escapeHTML(q.answer||'')}</textarea><textarea id="working-${escapeHTML(q.id)}" aria-label="Your working" placeholder="Show your steps here">${escapeHTML(q.working||'')}</textarea><div class="answer-actions"><button class="button" type="button" data-voice="${escapeHTML(q.id)}"><span class="material-symbols-rounded">mic</span>Voice answer</button><button class="button" type="button" data-answer-save="${escapeHTML(q.id)}"><span class="material-symbols-rounded">save</span>Save</button><button class="button primary" type="button" data-check-answer="${escapeHTML(q.id)}"><span class="material-symbols-rounded">fact_check</span>Check against memo</button></div><div class="message" id="answerStatus-${escapeHTML(q.id)}" aria-live="polite"></div>${q.expectedAnswer||q.memoText?`<details class="memo-box"><summary>Memo and expected answer</summary>${q.expectedAnswer?`<strong>Expected answer</strong><br>${escapeHTML(q.expectedAnswer)}<br>`:''}${q.memoText?`<div style="margin-top:7px"><strong>Memo</strong><br>${escapeHTML(q.memoText)}</div>`:''}</details>`:''}<div id="guidedFeedback-${escapeHTML(q.id)}" class="memo-box" ${!q.troublesome||q.isCorrect?'hidden':''}>${q.explanationNotes?`<strong>Guided notes</strong><br>${escapeHTML(q.explanationNotes)}`:''}${safeVideoLinks(Array.isArray(q.helpVideos)?q.helpVideos:[]).map((url,index)=>`<p style="margin-top:8px"><a href="${escapeHTML(url)}" target="_blank" rel="noopener">Watch recommended video ${index+1}</a></p>`).join('')}</div></details></article>`).join('')}</div></section>`
+  }).join('')+'</div>'
+  root.querySelectorAll('[data-solved]').forEach(button=>button.addEventListener('click',()=>toggleSolved(button.dataset.solved)))
+  root.querySelectorAll('[data-mistake]').forEach(button=>button.addEventListener('click',()=>toggleMistake(button.dataset.mistake)))
+  root.querySelectorAll('[data-read]').forEach(button=>button.addEventListener('click',()=>readQuestion(button.dataset.read)))
+  root.querySelectorAll('[data-voice]').forEach(button=>button.addEventListener('click',()=>startVoiceAnswer(button.dataset.voice,button)))
+  root.querySelectorAll('[data-answer-save]').forEach(button=>button.addEventListener('click',()=>saveAnswer(button.dataset.answerSave)))
+  root.querySelectorAll('[data-check-answer]').forEach(button=>button.addEventListener('click',()=>checkAnswer(button.dataset.checkAnswer)))
+  root.querySelectorAll('[data-troublesome]').forEach(button=>button.addEventListener('click',()=>toggleTroublesome(button.dataset.troublesome)))
+  root.querySelectorAll('.question').forEach((card,index)=>{card.dataset.trackQuestion=questions[index].id})
+  observeQuestionTime(root)
+}
+document.getElementById('extractButton').addEventListener('click',extractSelected)
+document.getElementById('subjectFilter').addEventListener('change',renderQuestions)
+document.getElementById('topicFilter').addEventListener('change',renderQuestions)
+document.getElementById('questionSearch').addEventListener('input',renderQuestions)
+document.getElementById('sortFilter').addEventListener('change',renderQuestions)
+document.getElementById('mistakesOnly').checked=new URLSearchParams(location.search).get('mistakes')==='1'
+document.getElementById('mistakesOnly').addEventListener('change',renderQuestions)
+document.getElementById('shuffleReview').addEventListener('click',event=>{shuffleReview=!shuffleReview;event.currentTarget.classList.toggle('primary',shuffleReview);event.currentTarget.setAttribute('aria-pressed',String(shuffleReview));renderQuestions()})
+document.getElementById('subjectInput').addEventListener('change',event=>{
+  document.getElementById('manualSubject').value=event.target.value
+  fillTopicSuggestions(document.getElementById('topicSuggestions'),event.target.value)
+})
+document.getElementById('gradeInput').addEventListener('change',event=>document.getElementById('manualGrade').value=event.target.value)
+document.getElementById('manualSubject').addEventListener('change',event=>fillTopicSuggestions(document.getElementById('topicSuggestions'),event.target.value))
+document.getElementById('questionImage').addEventListener('change',event=>{
+  const file=event.target.files[0]
+  const preview=document.getElementById('scanPreview')
+  if(!file){preview.style.display='none';return}
+  preview.src=URL.createObjectURL(file)
+  preview.style.display='block'
+  scannedSourceName=file.name
+  document.getElementById('scanMessage').textContent='Image selected. OCR requires an internet connection to load the language data.'
+})
+document.getElementById('scanImage').addEventListener('click',async event=>{
+  const file=document.getElementById('questionImage').files[0]
+  const status=document.getElementById('scanMessage')
+  const button=event.currentTarget
+  if(!file){status.textContent='Choose or photograph an image first.';return}
+  button.disabled=true
+  try{
+    if(localStorage.getItem('sa_exam_data_saver')==='true'&&!window.Tesseract&&!confirm('This will download the OCR reader and language data. Continue?'))return
+    const ocrLibrary=await loadLibrary('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','Tesseract')
+    const worker=await ocrLibrary.createWorker('eng',1,{logger:info=>{if(info.status==='recognizing text')status.textContent=`Reading image: ${Math.round((info.progress||0)*100)}%`}})
+    const result=await worker.recognize(file)
+    await worker.terminate()
+    const recognized=result.data.text.trim()
+    if(!recognized)throw new Error('No text was recognised. Try a brighter, sharper photo or type the question below.')
+    document.getElementById('manualText').value=recognized
+    status.textContent='Text recognised. Check symbols and edit the question before saving.'
+  }catch(error){status.textContent=error.message||'Could not read the image.'}
+  finally{button.disabled=false}
+})
+document.getElementById('addManual').addEventListener('click',()=>{
+  const text=document.getElementById('manualText').value.trim()
+  if(!text){document.getElementById('manualText').focus();return}
+  const expectedAnswer=document.getElementById('manualExpectedAnswer').value.trim()
+  const memoText=document.getElementById('manualMemo').value.trim()
+  const explanationNotes=document.getElementById('manualNotes').value.trim()
+  const video=document.getElementById('manualVideos').value.trim()
+  addQuestion({
+    grade:document.getElementById('manualGrade').value,
+    subject:document.getElementById('manualSubject').value,
+    topic:document.getElementById('manualTopic').value.trim()||'Other',
+    text,expectedAnswer,memoText,explanationNotes,helpVideos:video?[video]:[],
+    sourceName:scannedSourceName||'Added manually',sourcePath:''
+  })
+  document.getElementById('manualText').value=''
+  document.getElementById('manualExpectedAnswer').value=''
+  document.getElementById('manualMemo').value=''
+  document.getElementById('manualNotes').value=''
+  document.getElementById('manualVideos').value=''
+  renderQuestions()
+})
+renderQuestions()
+initializeCloudSync()
+let simTimer=null
+let simRemaining=30*60
+let simActiveQuestions=[]
+const simClock=document.getElementById('simClock')
+function renderSimClock(){simClock.textContent=`${String(Math.floor(simRemaining/60)).padStart(2,'0')}:${String(simRemaining%60).padStart(2,'0')}`}
+let paperTimer=null
+let paperRemaining=180*60
+let paperActiveQuestions=[]
+function renderPaperClock(){
+  document.getElementById('paperClock').textContent=`${String(Math.floor(paperRemaining/3600)).padStart(2,'0')}:${String(Math.floor(paperRemaining%3600/60)).padStart(2,'0')}:${String(paperRemaining%60).padStart(2,'0')}`
+}
+function refreshPaperSources(){
+  const select=document.getElementById('paperSource')
+  const previous=select.value
+  const sources=[...new Set(loadQuestions().filter(question=>question.questionNumber&&/\.pdf$/i.test(question.sourceName||'')).map(question=>question.sourceName))]
+  select.innerHTML='<option value="">Choose a saved paper</option>'+sources.map(source=>`<option value="${escapeHTML(source)}">${escapeHTML(source)}</option>`).join('')
+  if(sources.includes(previous))select.value=previous
+  if(!sources.length)document.getElementById('paperMessage').textContent='No imported papers yet. Use By topic to extract questions from a PDF.'
+}
+function paperQuestionOrder(first,second){
+  const a=String(first.questionNumber||'').split('.').map(Number)
+  const b=String(second.questionNumber||'').split('.').map(Number)
+  for(let index=0;index<Math.max(a.length,b.length);index++){
+    const difference=(a[index]||0)-(b[index]||0)
+    if(difference)return difference
+  }
+  return 0
+}
+function finishPaperSession(expired=false){
+  clearInterval(paperTimer);paperTimer=null
+  const attempted=[...document.querySelectorAll('[data-paper-answer]')].filter(answer=>answer.value.trim()).length
+  const attemptedIds=new Set([...document.querySelectorAll('[data-paper-answer]')].filter(answer=>answer.value.trim()).map(answer=>answer.dataset.paperAnswer))
+  const questions=loadQuestions()
+  questions.forEach(question=>{if(attemptedIds.has(question.id))question.attempts=(Number(question.attempts)||0)+1})
+  saveQuestions(questions)
+  document.getElementById('paperStart').disabled=false
+  document.getElementById('paperFinish').disabled=true
+  document.getElementById('paperMessage').textContent=`${expired?'Time is up.':'Paper session finished.'} You attempted ${attempted} of ${paperActiveQuestions.length} questions. Review your work against the paper memo.`
+}
+document.getElementById('paperSource').addEventListener('change',()=>{
+  const selected=document.getElementById('paperSource').value
+  const count=loadQuestions().filter(question=>question.sourceName===selected&&question.questionNumber).length
+  document.getElementById('paperMessage').textContent=selected?`${count} imported questions available from this paper.`:'Choose an imported paper.'
+})
+document.getElementById('paperStart').addEventListener('click',()=>{
+  const source=document.getElementById('paperSource').value
+  paperActiveQuestions=loadQuestions().filter(question=>question.sourceName===source&&question.questionNumber).sort(paperQuestionOrder)
+  if(!source||!paperActiveQuestions.length){document.getElementById('paperMessage').textContent='Choose a paper with imported questions first.';return}
+  clearInterval(paperTimer)
+  paperRemaining=Number(document.getElementById('paperMinutes').value)*60
+  renderPaperClock()
+  const savedAnswers=(()=>{try{return JSON.parse(localStorage.getItem('sa_exam_paper_answers')||'{}')}catch{return {}}})()
+  document.getElementById('paperQuestions').innerHTML=paperActiveQuestions.map((question,index)=>`<article class="sim-question"><div class="question-top"><strong>Q${escapeHTML(question.questionNumber)} • ${escapeHTML(question.topic||'Other')}</strong><span class="muted">${index+1} of ${paperActiveQuestions.length}</span></div><div class="question-text">${escapeHTML(question.text)}</div><textarea data-paper-answer="${escapeHTML(question.id)}" aria-label="Answer to question ${escapeHTML(question.questionNumber)}" placeholder="Show your working and answer">${escapeHTML(question.answer||savedAnswers[question.id]||'')}</textarea></article>`).join('')
+  document.querySelectorAll('#paperQuestions .sim-question').forEach((card,index)=>{card.dataset.trackQuestion=paperActiveQuestions[index].id})
+  observeQuestionTime(document.getElementById('paperQuestions'))
+  document.querySelectorAll('[data-paper-answer]').forEach(answer=>answer.addEventListener('input',()=>{
+    const answers=(()=>{try{return JSON.parse(localStorage.getItem('sa_exam_paper_answers')||'{}')}catch{return {}}})()
+    answers[answer.dataset.paperAnswer]=answer.value
+    localStorage.setItem('sa_exam_paper_answers',JSON.stringify(answers))
+    const questions=loadQuestions()
+    const question=questions.find(item=>item.id===answer.dataset.paperAnswer)
+    if(question){question.answer=answer.value;question.working=answer.value;saveQuestions(questions)}
+    document.getElementById('paperAttempted').textContent=`${[...document.querySelectorAll('[data-paper-answer]')].filter(field=>field.value.trim()).length} answers written`
+  }))
+  document.getElementById('paperStart').disabled=true
+  document.getElementById('paperFinish').disabled=false
+  document.getElementById('paperMessage').textContent=`Paper session started: ${paperActiveQuestions.length} questions. Answers save to your study record when signed in.`
+  paperTimer=setInterval(()=>{paperRemaining=Math.max(0,paperRemaining-1);renderPaperClock();if(!paperRemaining)finishPaperSession(true)},1000)
+})
+document.getElementById('paperFinish').addEventListener('click',()=>finishPaperSession())
+renderPaperClock()
+document.getElementById('importPaper').addEventListener('click',()=>{
+  setStudyMode('topics')
+  document.getElementById('pdfFile').focus()
+  document.getElementById('extractMessage').textContent=sourcePath?'Choose the same PDF to import questions from the selected paper.':'Choose a PDF to import its questions.'
+})
+function finishExamSession(expired=false){
+  clearInterval(simTimer);simTimer=null
+  const answers=[...document.querySelectorAll('[data-sim-answer]')]
+  const attempted=answers.filter(answer=>answer.value.trim()).length
+  const attemptedIds=new Set(answers.filter(answer=>answer.value.trim()).map(answer=>answer.dataset.simAnswer))
+  const questions=loadQuestions()
+  questions.forEach(question=>{if(attemptedIds.has(question.id))question.attempts=(Number(question.attempts)||0)+1})
+  saveQuestions(questions)
+  document.getElementById('simStart').disabled=false
+  document.getElementById('simFinish').disabled=true
+  document.getElementById('simMessage').textContent=`${expired?'Time is up.':'Mock finished.'} You attempted ${attempted} of ${simActiveQuestions.length} questions. Focus monitor recorded ${focusWarnings} tab ${focusWarnings===1?'switch':'switches'}. Compare answers with the paper memo; no automatic mark is claimed.`
+}
+document.getElementById('simStart').addEventListener('click',()=>{
+  const subject=document.getElementById('simSubject').value
+  let available=loadQuestions().filter(question=>!subject||question.subject===subject)
+  if(!available.length){document.getElementById('simMessage').textContent='No saved questions match this subject. Extract a paper or add questions first.';return}
+  available=available.map(question=>({question,sort:Math.random()})).sort((a,b)=>a.sort-b.sort).map(item=>item.question)
+  const count=document.getElementById('simCount').value
+  simActiveQuestions=count==='all'?available:available.slice(0,Number(count))
+  if(simTimer)clearInterval(simTimer)
+  simRemaining=Number(document.getElementById('simMinutes').value)*60
+  focusWarnings=0
+  renderSimClock()
+  document.getElementById('simQuestions').innerHTML=simActiveQuestions.map((question,index)=>`<article class="sim-question"><div class="question-top"><strong>Question ${index+1} • ${escapeHTML(question.topic||'Other')}</strong><span class="muted">${escapeHTML(question.subject)}</span></div><div class="question-text">${escapeHTML(question.text)}</div><textarea data-sim-answer="${escapeHTML(question.id)}" aria-label="Answer to question ${index+1}" placeholder="Show your working and answer">${escapeHTML(question.answer||'')}</textarea></article>`).join('')
+  document.querySelectorAll('[data-sim-answer]').forEach(answer=>answer.addEventListener('input',()=>{
+    const questions=loadQuestions()
+    const question=questions.find(item=>item.id===answer.dataset.simAnswer)
+    if(question){question.answer=answer.value;question.working=answer.value;saveQuestions(questions)}
+  }))
+  document.querySelectorAll('#simQuestions .sim-question').forEach((card,index)=>{card.dataset.trackQuestion=simActiveQuestions[index].id})
+  observeQuestionTime(document.getElementById('simQuestions'))
+  document.getElementById('simStart').disabled=true
+  document.getElementById('simFinish').disabled=false
+  document.getElementById('simMessage').textContent=`Session in progress: ${simActiveQuestions.length} questions. Answers are saved to your study record when signed in.`
+  simTimer=setInterval(()=>{
+    simRemaining=Math.max(0,simRemaining-1)
+    renderSimClock()
+    if(simRemaining===0)finishExamSession(true)
+  },1000)
+})
+document.getElementById('simFinish').addEventListener('click',()=>finishExamSession())
+document.getElementById('simFullscreen').addEventListener('click',async()=>{
+  const panel=document.querySelector('[data-study-panel="mock"]')
+  try{
+    if(document.fullscreenElement)await document.exitFullscreen()
+    else await panel.requestFullscreen()
+  }catch{document.getElementById('simMessage').textContent='Fullscreen is not available in this browser.'}
+})
+document.getElementById('simMinutes').addEventListener('change',event=>{
+  if(simTimer)return
+  simRemaining=Number(event.target.value)*60
+  renderSimClock()
+})
+renderSimClock()
+</script>
+</body>
+</html>

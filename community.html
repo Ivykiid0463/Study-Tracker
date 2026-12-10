@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Subject rooms | SA Exam Tracker</title>
+<link rel="stylesheet" href="app-theme.css">
+<script src="app-theme.js"></script>
+<style>
+body{padding:18px 14px 90px;background:var(--bg,#000);color:var(--text,#fff)}
+main{max-width:820px;margin:auto}.header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.card,.post{background:var(--surface,#111);border:1px solid var(--border,#303030);border-radius:16px;padding:16px;margin:12px 0}
+.muted{color:var(--muted,#aaa);font-size:12px;line-height:1.55}.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input,select,textarea,button{font:inherit}input,select,textarea{width:100%;background:var(--bg,#000);color:var(--text,#fff);border:1px solid var(--border,#333);border-radius:9px;padding:11px}
+textarea{min-height:100px;resize:vertical}.button{background:var(--surface,#171717);color:var(--text,#fff);border:1px solid var(--border,#444);border-radius:9px;padding:10px 12px;font-weight:700;cursor:pointer}
+.primary{background:var(--text,#fff);color:var(--bg,#000)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.post p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.post-top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.status{min-height:20px;margin-top:8px;font-size:12px;color:#ccc}.anonymous{font-size:11px;color:#aaa}
+@media(max-width:520px){.controls{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <header class="header"><a class="button" href="home.html" aria-label="Back home">← Home</a><div><div class="muted">STUDENT COMMUNITY</div><h1>Subject rooms</h1></div></header>
+  <p class="muted">Ask classmates about school subjects without showing your name to other learners. Posts are held for moderation before classmates can see them; teachers and assigned subject prefects may review them.</p>
+  <section class="card">
+    <div class="controls"><select id="classSelect" aria-label="Class"><option value="">Loading your classes…</option></select><input id="subjectInput" maxlength="80" placeholder="Subject (e.g. Life Sciences)" aria-label="Subject"></div>
+    <textarea id="postBody" maxlength="2400" placeholder="Ask a school-related question (5–2400 characters)" aria-label="Write a question"></textarea>
+    <div class="actions"><button id="submitPost" class="button primary" type="button">Submit for review</button></div>
+    <p class="anonymous">Posts are anonymous to classmates; approved moderators can view author names for safety.</p>
+    <div id="communityStatus" class="status" role="status" aria-live="polite"></div>
+  </section>
+  <section aria-labelledby="feedTitle"><h2 id="feedTitle">Room feed</h2><div id="postFeed" aria-live="polite"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js"></script>
+<script src="app-supabase.js"></script>
+<script>
+const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]))
+let client=null
+let user=null
+let classes=[]
+let teacherAssignments=[]
+let isAdmin=false
+let moderatorMemberships=[]
+function status(message,error=false){
+  const element=document.getElementById('communityStatus')
+  element.textContent=message
+  element.style.color=error?'#ff8b8b':''
+}
+function selectedClass(){return document.getElementById('classSelect').value}
+async function loadClasses(){
+  client=window.SAExamSupabase.getClient()
+  const {data:{user:currentUser},error:userError}=await client.auth.getUser()
+  if(userError)throw userError
+  if(!currentUser)throw new Error('Sign in to enter your school subject rooms.')
+  user=currentUser
+  const profileResult=await client.from('profiles').select('role').eq('id',user.id).single()
+  if(profileResult.error)throw profileResult.error
+  isAdmin=profileResult.data.role==='school_admin'
+  const {data:membershipRows,error:membershipError}=await client.from('class_memberships')
+    .select('class_id,member_role,prefect_subject,school_classes(class_name,grade)')
+    .eq('learner_id',user.id).eq('status','active')
+  if(membershipError)throw membershipError
+  moderatorMemberships=membershipRows||[]
+  classes=moderatorMemberships.map(row=>({id:row.class_id,label:`Grade ${row.school_classes.grade} • ${row.school_classes.class_name}`}))
+  if(profileResult.data.role==='teacher'){
+    const {data,error}=await client.from('teacher_assignments')
+      .select('class_id,subject,school_classes(class_name,grade)').eq('teacher_id',user.id)
+    if(error)throw error
+    teacherAssignments=data||[]
+    teacherAssignments.forEach(row=>classes.push({id:row.class_id,label:`Grade ${row.school_classes.grade} • ${row.school_classes.class_name}`}))
+  }
+  if(isAdmin){
+    const {data:memberships,error}=await client.from('school_memberships')
+      .select('school_id').eq('user_id',user.id).eq('member_role','school_admin').eq('status','active')
+    if(error)throw error
+    for(const membership of memberships||[]){
+      const {data:schoolClasses,error:classError}=await client.from('school_classes')
+        .select('id,class_name,grade').eq('school_id',membership.school_id)
+      if(classError)throw classError
+      ;(schoolClasses||[]).forEach(item=>classes.push({id:item.id,label:`Grade ${item.grade} • ${item.class_name}`}))
+    }
+  }
+  classes=[...new Map(classes.map(item=>[item.id,item])).values()]
+  const selector=document.getElementById('classSelect')
+  selector.innerHTML=classes.length
+    ?classes.map(item=>`<option value="${escapeHTML(item.id)}">${escapeHTML(item.label)}</option>`).join('')
+    :'<option value="">No approved class membership</option>'
+  if(!classes.length)status('Your school or class membership is not approved yet. Ask your school administrator to approve your request.')
+  selector.addEventListener('change',loadFeed)
+}
+function mayModerate(post){
+  if(isAdmin)return true
+  if(teacherAssignments.some(row=>row.class_id===post.class_id&&row.subject===post.subject))return true
+  return moderatorMemberships.some(row=>row.class_id===post.class_id&&row.member_role==='prefect'&&row.prefect_subject===post.subject)
+}
+async function loadFeed(){
+  const classId=selectedClass()
+  const subject=document.getElementById('subjectInput').value.trim()
+  const root=document.getElementById('postFeed')
+  if(!classId){root.innerHTML='<p class="muted">Choose an approved class to view its rooms.</p>';return}
+  try{
+    let query=client.from('subject_posts').select('id,class_id,subject,body,moderation_status,created_at')
+      .eq('class_id',classId).order('created_at',{ascending:false}).limit(100)
+    if(subject)query=query.eq('subject',subject)
+    const {data,error}=await query
+    if(error)throw error
+    if(!data.length){root.innerHTML='<p class="muted">No approved posts yet. New questions are reviewed before appearing to classmates.</p>';return}
+    root.innerHTML=data.map(post=>{
+      const actions=mayModerate(post)
+          ?`<button class="button" data-author="${escapeHTML(post.id)}">View author</button><button class="button" data-moderate="${escapeHTML(post.id)}" data-action="approve">Approve</button><button class="button" data-moderate="${escapeHTML(post.id)}" data-action="remove">Remove</button>`
+        :`<select data-report="${escapeHTML(post.id)}" aria-label="Report reason"><option value="">Report…</option><option value="bullying">Bullying</option><option value="mockery">Mockery</option><option value="unrelated">Not school-related</option><option value="personal_information">Personal information</option><option value="other">Other</option></select>`
+        return `<article class="post"><div class="post-top"><strong>${escapeHTML(post.subject)}</strong><span class="muted">${escapeHTML(post.moderation_status)} • ${new Date(post.created_at).toLocaleString()}</span></div><p>${escapeHTML(post.body)}</p><div class="actions">${actions}</div><div class="anonymous" data-author-name="${escapeHTML(post.id)}" hidden></div></article>`
+    }).join('')
+    root.querySelectorAll('[data-moderate]').forEach(button=>button.addEventListener('click',()=>moderate(button.dataset.moderate,button.dataset.action)))
+    root.querySelectorAll('[data-author]').forEach(button=>button.addEventListener('click',()=>revealAuthor(button.dataset.author)))
+    root.querySelectorAll('[data-report]').forEach(select=>select.addEventListener('change',()=>report(select.dataset.report,select.value)))
+  }catch(error){root.textContent='Could not load this room.';status(error.message||'Could not load posts.',true)}
+}
+async function revealAuthor(postId){
+  try{
+    const {data,error}=await client.rpc('get_subject_post_author',{p_post_id:postId})
+    if(error)throw error
+    const target=document.querySelector(`[data-author-name="${CSS.escape(postId)}"]`)
+    if(target){target.textContent=`Moderator-only author: ${data}`;target.hidden=false}
+  }catch(error){status(error.message||'Could not verify moderator access to this author.',true)}
+}
+async function moderate(postId,action){
+  try{
+    const {error}=await client.rpc('moderate_subject_post',{p_post_id:postId,p_action:action})
+    if(error)throw error
+    status('Post moderation updated.')
+    await loadFeed()
+  }catch(error){status(error.message||'You are not authorised to moderate this post.',true)}
+}
+async function report(postId,reason){
+  if(!reason)return
+  try{
+    const {error}=await client.from('subject_post_reports').insert({post_id:postId,reason})
+    if(error)throw error
+    status('Report sent to the assigned moderators.')
+  }catch(error){status(error.message||'Could not submit the report.',true)}
+}
+document.getElementById('subjectInput').addEventListener('change',loadFeed)
+document.getElementById('subjectInput').addEventListener('keydown',event=>{if(event.key==='Enter')loadFeed()})
+document.getElementById('submitPost').addEventListener('click',async()=>{
+  const classId=selectedClass()
+  const subject=document.getElementById('subjectInput').value.trim()
+  const body=document.getElementById('postBody').value.trim()
+  if(!classId||!subject||body.length<5){status('Choose a class and subject, then write at least five characters.',true);return}
+  try{
+    const {error}=await client.from('subject_posts').insert({class_id:classId,subject,body})
+    if(error)throw error
+    document.getElementById('postBody').value=''
+    status('Submitted. A moderator must approve it before classmates can see it.')
+    await loadFeed()
+  }catch(error){status(error.message||'Could not submit this post.',true)}
+})
+;(async()=>{
+  try{await loadClasses();await loadFeed()}
+  catch(error){status(error.message||'Could not load your school rooms.',true)}
+})()
+</script>
+</body>
+</html>
